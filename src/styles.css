@@ -121,6 +121,21 @@ summary { min-height: 40px; display: flex; align-items: center; cursor: pointer;
 .join { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-weight: 600; font-size: 1.125rem; }
 .join b { background: #000; color: var(--yellow); padding: 3px 11px; font-size: 1.5rem; margin-inline-end: 6px; }
 .was { font-size: 1.25rem; font-weight: 500; line-height: 1.4; }
+.plain { font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
+.board { flex: 1; display: grid; align-content: center; min-height: 9rem; }
+.board.none { display: none; }
+.says { font-size: 1.1875rem; line-height: 1.5; font-weight: 500; margin-bottom: 12px; padding: 10px 16px 12px; border-radius: 12px; background: rgb(255 255 255 / 0.55); }
+.says.big { margin-block: auto; font-size: 1.5rem; }
+.says b { font-size: 0.9375rem; font-weight: 800; }
+.says:not(.you) { background: var(--ink); color: #fff; }
+.says:not(.you) b { color: var(--yellow); }
+.orb { --level: 0; display: grid; justify-items: center; gap: 16px; padding-top: 8px; font-weight: 700; }
+.orb i { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); opacity: 0.25; transition: background 0.2s, opacity 0.2s, box-shadow 0.08s; }
+.orb.listen i { background: var(--red); opacity: 1; box-shadow: 0 0 0 calc(5px + var(--level) * 16px) rgb(224 40 26 / 0.3); }
+.orb.talk i { background: var(--ink); opacity: 1; animation: talk 0.42s infinite alternate ease-in-out; }
+.orb.wait i { animation: beat 0.7s infinite alternate; }
+.orb.scene { display: none; }
+@keyframes talk { from { transform: scale(0.86); } to { transform: scale(1.12); } }
 .cards li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
 .cards span { flex: 1 1 11rem; font-size: 1.0625rem; }
 .better { font-size: 1.3125rem; font-weight: 700; line-height: 1.35; }

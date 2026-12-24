@@ -216,3 +216,215 @@ export function makeCoach(brief) {
     },
   }
 }
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
+  const ctx = audioCtx()
+  const out = speaker(ctx)
+  const log = []
+  let session = null
+  let mic = null
+  let opening = null
+  let closed = false
+  let paused = false
+  let busy = false
+  let drops = 0
+  let entered = false
+  let fresh = true
+  let resume = null
+  let skipped = false
+  let state = ''
+
+  const show = (s) => s !== state && onState((state = s))
+  const keep = (who, text) => {
+    const last = log.at(-1)
+    if (last?.who === who && !fresh) last.text += text
+    else log.push({ who, text })
+    if (log.length > 60) log.shift()
+    return log.at(-1).text
+  }
+  const progress = () => log.map((x) => `${x.who}: ${x.text}`).join('\n').slice(-2800)
+
+  const micOff = () => {
+    if (!mic) return
+    mic.node.disconnect()
+    mic.src.disconnect()
+    closeMic(mic.stream)
+    mic = null
+    onLevel(0)
+    try {
+      session?.sendRealtimeInput({ audioStreamEnd: true })
+    } catch {}
+  }
+  const micOn = () =>
+    (opening ||= (async () => {
+      if (mic || closed || paused) return
+      const stream = await openMic()
+      if (closed || paused || busy) return closeMic(stream)
+      const src = ctx.createMediaStreamSource(stream)
+      const node = new AudioWorkletNode(ctx, 'pcm', { numberOfOutputs: 0 })
+      node.port.onmessage = ({ data }) => {
+        if (closed || !session) return
+        let sum = 0
+        for (const x of new Int16Array(data)) sum += (x / 32768) ** 2
+        onLevel(out.left() ? 0 : Math.min(1, Math.sqrt(sum / (data.byteLength / 2)) * 8))
+        session.sendRealtimeInput({ audio: { data: toBase64(data), mimeType: 'audio/pcm;rate=16000' } })
+      }
+      src.connect(node)
+      mic = { stream, src, node }
+    })().finally(() => (opening = null)))
+
+  const watch = setInterval(() => {
+    if (closed) return
+    show(paused ? 'paused' : busy ? 'video' : !session ? 'wait' : out.left() ? 'talk' : mic ? 'listen' : 'wait')
+  }, 80)
+
+  const stop = () => {
+    if (closed) return
+    closed = true
+    clearInterval(watch)
+    out.clear()
+    micOff()
+    resume?.()
+    try {
+      session?.close()
+    } catch {}
+  }
+  const fail = (e) => {
+    if (closed) return
+    stop()
+    onFail(e)
+  }
+
+  const quiet = async () => {
+    await sleep(120)
+    while (out.left() && !closed) await sleep(60)
+  }
+  const clip = async (name, args) => {
+    busy = true
+    await opening
+    micOff()
+    let ok
+    do {
+      if (paused) await new Promise((r) => (resume = r))
+      if (closed) return
+      skipped = false
+      ok = await play(name, args)
+    } while (paused && !skipped)
+    busy = false
+    if (closed) return
+    await micOn()
+    if (skipped) return 'He skipped the rest of this clip.'
+    if (!ok) return 'The clip did not play. Carry on without it.'
+    return name === 'play_until' ? 'Frozen right before the line. Say only "Go." and wait for him.' : 'Clip finished. The mic is open.'
+  }
+  const run = async (call, from) => {
+    const args = call.args || {}
+    let result = 'ok'
+    if (call.name === 'finish') {
+      await quiet()
+      if (closed) return
+      stop()
+      return onFinish(args)
+    }
+    fresh = true
+    keep('Remote', `${call.name} ${JSON.stringify(args)}`)
+    if (call.name === 'put_on_screen') onBoard({ kind: 'card', en: args.english, ar: args.arabic })
+    else {
+      await quiet()
+      result = await clip(call.name, args)
+    }
+    if (!closed && session && session === from) session.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { result } }] })
+  }
+
+  let queue = Promise.resolve()
+  const link = async (hello) => {
+    let mine = null
+    const early = []
+    const take = (m) => {
+      if (closed) return
+      const c = m.serverContent
+      if (c) {
+        if (c.interrupted) {
+          out.clear()
+          fresh = true
+        }
+        c.modelTurn?.parts?.forEach((p) => p.inlineData?.data && out.push(p.inlineData.data))
+        if (c.inputTranscription?.text) {
+          if (log.at(-1)?.who !== 'Naif') fresh = true
+          onHeard(keep('Naif', c.inputTranscription.text))
+          fresh = false
+        }
+        if (c.outputTranscription?.text) {
+          if (log.at(-1)?.who !== 'Sam') fresh = true
+          onSay(keep('Sam', c.outputTranscription.text))
+          fresh = false
+        }
+        if (c.turnComplete) fresh = true
+      }
+      m.toolCall?.functionCalls?.forEach((f) => (queue = queue.then(() => run(f, mine)).catch(fail)))
+    }
+    const callbacks = {
+      onmessage: (m) => (mine ? take(m) : early.push(m)),
+      onerror: () => {},
+      onclose: () => {
+        if (closed || session !== mine || !mine) return
+        session = null
+        if (++drops > 4) return fail(new Error('network'))
+        link(entered).catch(fail)
+      },
+    }
+    const s = await dial({ kind: 'live', ...brief, progress: log.length ? progress() : '' }, callbacks)
+    if (closed) return s.close()
+    mine = session = s
+    early.forEach(take)
+    if (hello) await enter()
+  }
+  const enter = async () => {
+    while ((busy || !session) && !closed) await sleep(100)
+    if (closed || paused) return
+    await micOn()
+    const back = entered
+    entered = true
+    session?.sendRealtimeInput({ text: back ? '(You are back. Carry on.)' : '(The scene just ended. Come in now.)' })
+  }
+
+  const ready = Promise.all([ctx.audioWorklet.addModule('/pcm.js'), link(false)])
+  ready.catch(() => {})
+  return {
+    stop,
+    async enter() {
+      try {
+        await ready
+        await enter()
+      } catch (e) {
+        fail(e)
+      }
+    },
+    skip() {
+      if (busy) {
+        skipped = true
+        return stopClip()
+      }
+      out.clear()
+      session?.sendRealtimeInput({ text: '(He tapped skip. Move on to the next thing now.)' })
+    },
+    pause() {
+      paused = true
+      out.clear()
+      micOff()
+      if (busy) stopClip()
+    },
+    async resume() {
+      paused = false
+      if (busy) return resume?.()
+      try {
+        await micOn()
+        session?.sendRealtimeInput({ text: '(He paused and is back. Pick up where you left off in one short sentence.)' })
+      } catch (e) {
+        fail(e)
+      }
+    },
+  }
+}

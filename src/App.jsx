@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { call } from './api.js'
 import { allLessons, useStore } from './store.js'
 import Home from './Home.jsx'
+import Live from './Live.jsx'
 import Session from './Session.jsx'
 import Settings from './Settings.jsx'
 
@@ -18,6 +19,7 @@ export default function App() {
 
   if (view.name === 'lesson') {
     const lesson = allLessons(s).find((l) => l.id === view.id)
+    if (ai.gemini && !view.steps) return <Live key={lesson.id} lesson={lesson} onSteps={() => setView({ ...view, steps: true })} onExit={home} />
     return <Session lesson={lesson} color={lesson.color} ai={ai} onExit={home} />
   }
   if (view.name === 'review') return <Session items={view.items} color={view.items[0].lesson.color} ai={ai} onExit={home} />

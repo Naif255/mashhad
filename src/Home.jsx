@@ -23,7 +23,7 @@ export default function Home({ ai, onOpen, onReview, onSettings }) {
           <img src={still(today, 'maxres')} alt="" onError={fallback(today)} />
           <h1>{today.title}</h1>
           <p>{today.before}</p>
-          <span className="btn">شف المشهد</span>
+          <span className="btn">{ai.gemini ? 'شفه مع سام' : 'شف المشهد'}</span>
         </button>
       </section>
 

@@ -5,7 +5,7 @@ import { apart, extra } from './extra.js'
 const KEY = 'mashhad.v2'
 const GAPS = [1, 3, 7, 16, 35]
 const COLORS = ['#ffc42e', '#ff7a5c', '#4fd1a5', '#6bbcff', '#ff9ec7']
-const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, notes: [], talks: [], linked: false, pass: '' }
+const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, notes: [], talks: [], level: '', linked: false, pass: '' }
 
 let state = load()
 const subs = new Set()
