@@ -22,7 +22,14 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
   const tick = useRef(onTime)
   const [error, setError] = useState(null)
   const [tap, setTap] = useState(false)
+  const showCc = useRef(cc)
   tick.current = onTime
+  showCc.current = cc
+  const captions = () => {
+    try {
+      showCc.current ? yt.current?.loadModule?.('captions') : yt.current?.unloadModule?.('captions')
+    } catch {}
+  }
 
   useEffect(() => {
     let dead = false
@@ -35,14 +42,18 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
           videoId: first.videoId,
           width: '100%',
           height: '100%',
-          playerVars: { playsinline: 1, rel: 0, start: Math.floor(first.start), cc_lang_pref: 'en', origin: location.origin },
+          playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, iv_load_policy: 3, fs: 0, start: Math.floor(first.start), origin: location.origin },
           events: {
             onReady: () => {
               if (dead) return
               yt.current = p
               onReady?.()
             },
-            onStateChange: (e) => e.data === 1 && setTap(false),
+            onStateChange: (e) => {
+              if (e.data !== 1) return
+              setTap(false)
+              captions()
+            },
             onError: (e) => !dead && setError(e.data),
           },
         })
@@ -73,11 +84,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
     }
   }, [])
 
-  useEffect(() => {
-    try {
-      cc ? yt.current?.loadModule?.('captions') : yt.current?.unloadModule?.('captions')
-    } catch {}
-  }, [cc])
+  useEffect(captions, [cc])
 
   useImperativeHandle(ref, () => ({
     play({ id = video.current, from, to, rate = 1 }) {

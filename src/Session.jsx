@@ -44,7 +44,7 @@ export default function Session({ lesson, items, color, ai, onExit }) {
           </nav>
         )}
       </header>
-      <Player ref={player} first={{ videoId: list[0].lesson.videoId, start: lesson ? lesson.start : list[0].phrase.start - 8 }} cc={cc} onTime={setTime} onReady={() => setReady(true)} />
+      <Player ref={player} first={{ videoId: list[0].lesson.videoId, start: lesson ? lesson.start : list[0].phrase.start - 8 }} cc={cc && act === 'watch' && !over} onTime={setTime} onReady={() => setReady(true)} />
       <div className="act">
         {over ? (
           <Done lesson={lesson} list={list} player={player} onExit={onExit} />

@@ -108,7 +108,7 @@ export const lessons = [
     "videoId": "dQQnhq3tf1I",
     "title": "أبي بدلتي ترجع",
     "episode": "The Soup",
-    "frame": 3,
+    "frame": 0,
     "start": 207,
     "end": 291,
     "before": "بانيا يلقى جيري مرة ثانية في القهوة، وللحين يقول إن له عزيمة.",
