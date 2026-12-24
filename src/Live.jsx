@@ -67,6 +67,7 @@ export default function Live({ lesson, onSteps, onExit }) {
         talks: s.talks,
         level: s.level,
       },
+      lines: phrases.length,
       play,
       lineOf: (line) => plain(phrases[at(line)].en),
       secondsOf: (line) => phrases[at(line)].end - phrases[at(line)].start,

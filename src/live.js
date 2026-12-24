@@ -221,7 +221,7 @@ export function makeCoach(brief) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
+export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
   const ctx = audioCtx()
   const out = speaker(ctx)
   const log = []
@@ -239,6 +239,10 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
   let phase = 'video'
   let rec = null
   const tries = new Map()
+  let stage = 'lines'
+  let current = 0
+  let born = 0
+  let late = 0
   let state = ''
 
   const show = (s) => s !== state && onState((state = s))
@@ -328,13 +332,26 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
       phase = 'video'
       return (await play('play_line', args)) ? 'Clip finished. The mic is open.' : 'The clip did not play. Carry on without it.'
     })
+  const NEXT = {
+    story: 'The lines are done. NOW: your wife just walked in and missed the whole scene. Tell him that, then BE her: ask him to tell you what happened from the start. Listen to the whole story, interrupt as her only when two sentences do not connect. After it, take the worst jump, say it as one linked sentence, and call have_him_say with it.',
+    life: 'NOW: your wife has to run. As her, make him tell the whole story again in twenty seconds. After that you are Sam again: leave the scene and get into his real day.',
+  }
+  const onward = () => {
+    if (stage === 'lines' && current < lines) return ''
+    if (stage === 'life') return ''
+    stage = stage === 'lines' ? 'story' : 'life'
+    fresh = true
+    keep('Plan', NEXT[stage])
+    fresh = true
+    return ` ${NEXT[stage]}`
+  }
   const verdict = (text, r) => {
     const key = text.toLowerCase().replace(/[^a-z]/g, '')
     if (r.silent) return 'Nothing was recorded. Tell him to say it a bit louder and call have_him_say with the same sentence.'
-    if (r.close) return 'Measured clean: every sound was there and it ran together at natural speed. Say so in two or three words, no praise words, and go straight to the next thing.'
+    if (r.close) return 'Measured clean: every sound was there and it ran together at natural speed. Say so in two or three words, no praise words, and go straight to the next thing.' + onward()
     const n = (tries.get(key) || 0) + 1
     tries.set(key, n)
-    const next = n < 2 ? `Then call have_him_say with "${text}" so he does it again.` : 'He has had enough tries. Say the right version once and move on.'
+    const next = n < 2 ? `Then call have_him_say with "${text}" so he does it again.` : `He has had enough tries. Say the right version once and move on.${onward()}`
     return `Not there yet. Measured from the recording: ${facts(r)}. Tell him this in casual Saudi Arabic, in one sentence: ${r.tip} Then say the line yourself with that fixed. ${next}`
   }
   const record = (name, args) => {
@@ -365,8 +382,16 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
       return verdict(text, r)
     })
   }
+  let before = ''
   const run = async (call, from) => {
     const args = call.args || {}
+    const same = `${call.name} ${args.line || args.english || ''}`
+    if (same === before && call.name !== 'finish' && call.twin) {
+      if (session && session === from) session.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { result: 'Already done.' } }] })
+      return
+    }
+    before = same
+    if (call.name === 'act_line') current = args.line
     if (call.name === 'finish') {
       await quiet()
       if (closed) return
@@ -382,6 +407,14 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
   }
 
   let queue = Promise.resolve()
+  let asked = 0
+  const clock = () => {
+    const min = (Date.now() - born) / 60000
+    if (!session || busy || !born || min < [9.5, 12.5][late] || late > 1) return
+    const text = late ? '(It is very late now. Say bye in your next turn and call finish.)' : '(It is getting late. Within your next two or three turns, wrap up the way step 5 says and call finish.)'
+    late++
+    session.sendClientContent({ turns: [{ role: 'user', parts: [{ text }] }], turnComplete: false })
+  }
   const link = async (hello) => {
     let mine = null
     const early = []
@@ -404,9 +437,16 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
           onSay(keep('Sam', c.outputTranscription.text))
           fresh = false
         }
-        if (c.turnComplete) fresh = true
+        if (c.turnComplete) {
+          fresh = true
+          clock()
+        }
       }
-      m.toolCall?.functionCalls?.forEach((f) => (queue = queue.then(() => run(f, mine)).catch(fail)))
+      m.toolCall?.functionCalls?.forEach((f) => {
+        const twin = Date.now() - asked < 1500
+        asked = Date.now()
+        queue = queue.then(() => run({ ...f, twin }, mine)).catch(fail)
+      })
     }
     const callbacks = {
       onmessage: (m) => (mine ? take(m) : early.push(m)),
@@ -429,6 +469,7 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
     if (closed || paused) return
     await micOn()
     const back = entered
+    born ||= Date.now()
     entered = true
     session?.sendRealtimeInput({ text: back ? '(You are back. Carry on.)' : '(The scene just ended. Come in now.)' })
   }
