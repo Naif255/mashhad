@@ -50,18 +50,23 @@ async function listen(audio, text) {
     [
       { inlineData: { mimeType: 'audio/wav', data: audio } },
       {
-        text: `A Saudi Arabic speaker with good English is shadowing this American line: "${text}".
-Listen to the recording and judge it as a strict but fair American accent coach.
+        text: `You are a strict American accent coach with a phonetician's ear. A Saudi man with fluent English is trying to say this line exactly the way an American actor says it: "${text}"
+First write down what you actually hear, sound by sound. Do not let the expected line fill in sounds he did not make.
+
 silent: true if there is no intelligible speech.
-heard: exactly what you hear, not what was expected.
-close: true if an American would understand it instantly and the rhythm and linking are near natural. Not perfection.
-weak: up to 2 words from the line that need the most work, spelled as in the line. Empty if none.
-tip: one concrete physical or rhythm instruction for the single most useful fix, one sentence in Saudi Arabic dialect, keeping English words in English. If it is already close, say what made it sound natural. No flattery.`,
+heard: what came out, respelled so every slip shows, like "I zink you for-GOT my bread". If he said other words, write those.
+problems: up to 2, the most noticeable first. Empty if there are none.
+  word: the word or chunk from the line.
+  did: what he did with it, a few English words. Look for: th said as z, s, t or d; p said as b; v said as f; a rolled r; an extra vowel inside a cluster; a full form where the line has a contraction, such as "I am" for "I'm"; words separated that should run together; every word stressed the same; the wrong word stressed; flat or questioning melody.
+  right: the chunk respelled the way it should sound, such as "THINK-yuh" or "drah-pi-doff".
+close: true only if an American would hear nothing odd beyond a light accent and it moves at a natural speed. Any problem that changes a sound, drops a contraction or breaks the line apart makes it false.
+tip: one short sentence in Saudi Arabic dialect that tells him exactly what to do with his mouth, voice or timing to fix the first problem. Keep English words in English. If close is true, one short phrase on what made it sound natural. No flattery.`,
       },
     ],
-    obj({ silent: bool, heard: str, close: bool, weak: arr(str), tip: str }),
+    obj({ silent: bool, heard: str, problems: arr(obj({ word: str, did: str, right: str })), close: bool, tip: str }),
+    'LOW',
   )
-  return { source: 'gemini', ...out }
+  return { source: 'gemini', ...out, weak: out.problems.map((p) => p.word) }
 }
 
 export default guard(async (req, res) => {

@@ -44,11 +44,11 @@ export const gemini = (apiVersion = 'v1beta') =>
     httpOptions: { apiVersion },
   })
 
-export async function askJson(parts, schema) {
+export async function askJson(parts, schema, thinkingLevel) {
   const r = await gemini().models.generateContent({
     model: TEXT_MODEL,
     contents: [{ role: 'user', parts }],
-    config: { responseMimeType: 'application/json', responseJsonSchema: schema },
+    config: { responseMimeType: 'application/json', responseJsonSchema: schema, ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }) },
   })
   return JSON.parse(r.text)
 }

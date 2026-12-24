@@ -29,11 +29,17 @@
   const un = (s) => new Int16Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
   const WS = window.WebSocket
   let N, busy = false, queue = [], turnSam = [], lastTool = null, info
+  let saying = null
   const state = () => document.querySelector('.orb')?.className.replace('orb ', '') || ''
   let prev = ''
   setInterval(() => {
     const s = state()
-    if (s !== prev) add('state', (prev = s))
+    if (s === prev) return
+    add('state', (prev = s))
+    if (s === 'say' && N) {
+      busy = true
+      N.send(JSON.stringify({ realtimeInput: { text: `(Say this now, the way you would, in your accent, nothing else: "${lastTool.name === 'act_line' ? info.phrases[lastTool.args.line - 1] : lastTool.args.english}")` } }))
+    }
   }, 50)
 
   async function naif() {
@@ -58,7 +64,7 @@
     queue = []
     const n = parts.reduce((a, p) => a + p.length, 0)
     if (!n) return (busy = false)
-    await until(() => state() === 'listen')
+    await until(() => ['listen', 'say'].includes(state()))
     ear()
     const buf = ctx.createBuffer(1, n, 24000)
     let at = 0
@@ -79,11 +85,8 @@
     const pcm = turnSam
     turnSam = []
     await until(() => state() === 'listen')
-    if (lastTool?.name === 'play_until') {
-      N.send(JSON.stringify({ realtimeInput: { text: `(The scene froze right before line ${lastTool.args.line}. Act that line now, only that line.)` } }))
-      lastTool = null
-      return
-    }
+    await new Promise((r) => setTimeout(r, 400))
+    if (state() !== 'listen') return (busy = false)
     N.send(JSON.stringify({ realtimeInput: { activityStart: {} } }))
     {
       for (const p of pcm) {
@@ -93,7 +96,6 @@
       }
       if (window.__nudge) N.send(JSON.stringify({ realtimeInput: { text: window.__nudge } })), (window.__nudge = null)
     }
-    lastTool = null
     N.send(JSON.stringify({ realtimeInput: { activityEnd: {} } }))
   }
 
@@ -124,7 +126,7 @@
       try {
         const j = JSON.parse(d)
         if (j.realtimeInput?.text) add('app', j.realtimeInput.text)
-        if (j.toolResponse) add('result', JSON.stringify(j.toolResponse).slice(0, 200))
+        if (j.toolResponse) add('result', JSON.stringify(j.toolResponse).slice(0, 900))
       } catch {}
       super.send(d)
     }
@@ -132,6 +134,7 @@
   const f0 = window.fetch
   window.fetch = async (u, o) => {
     const r = await f0(u, o)
+    if (String(u).includes('/api/assess')) add('assess', await r.clone().text())
     if (String(u).includes('/api/token') && r.status !== 200) add('token-fail', `${r.status} ${await r.clone().text()}`)
     if (String(u).includes('/api/token') && JSON.parse(o.body).kind === 'live' && !info) (info = JSON.parse(o.body)), naif()
     return r

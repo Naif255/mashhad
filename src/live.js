@@ -1,5 +1,5 @@
 import { call } from './api.js'
-import { audioCtx, closeMic, openMic, toBase64, toPcm } from './audio.js'
+import { audioCtx, closeMic, listen, openMic, toBase64, toPcm, toWav } from './audio.js'
 
 function speaker(ctx) {
   let at = 0
@@ -220,7 +220,7 @@ export function makeCoach(brief) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
+export function startLive({ brief, lineOf, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
   const ctx = audioCtx()
   const out = speaker(ctx)
   const log = []
@@ -235,6 +235,9 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
   let fresh = true
   let resume = null
   let skipped = false
+  let phase = 'video'
+  let rec = null
+  const tries = new Map()
   let state = ''
 
   const show = (s) => s !== state && onState((state = s))
@@ -278,7 +281,7 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
 
   const watch = setInterval(() => {
     if (closed) return
-    show(paused ? 'paused' : busy ? 'video' : !session ? 'wait' : out.left() ? 'talk' : mic ? 'listen' : 'wait')
+    show(paused ? 'paused' : busy ? phase : !session ? 'wait' : out.left() ? 'talk' : mic ? 'listen' : 'wait')
   }, 80)
 
   const stop = () => {
@@ -286,6 +289,7 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
     closed = true
     clearInterval(watch)
     out.clear()
+    rec?.stop()
     micOff()
     resume?.()
     try {
@@ -302,27 +306,69 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
     await sleep(120)
     while (out.left() && !closed) await sleep(60)
   }
-  const clip = async (name, args) => {
+  const hold = async (work) => {
     busy = true
     await opening
     micOff()
-    let ok
+    let result
     do {
       if (paused) await new Promise((r) => (resume = r))
       if (closed) return
       skipped = false
-      ok = await play(name, args)
+      result = await work()
     } while (paused && !skipped)
     busy = false
     if (closed) return
     await micOn()
-    if (skipped) return 'He skipped the rest of this clip.'
-    if (!ok) return 'The clip did not play. Carry on without it.'
-    return name === 'play_until' ? 'Frozen right before the line. Say only "Go." and wait for him.' : 'Clip finished. The mic is open.'
+    return skipped ? 'He skipped this. Move on to something else.' : result
+  }
+  const clip = (args) =>
+    hold(async () => {
+      phase = 'video'
+      return (await play('play_line', args)) ? 'Clip finished. The mic is open.' : 'The clip did not play. Carry on without it.'
+    })
+  const verdict = (text, r) => {
+    const key = text.toLowerCase().replace(/[^a-z]/g, '')
+    if (r.silent) return 'Nothing was recorded. Tell him to say it a bit louder and call have_him_say with the same sentence.'
+    if (r.close) return `He said: "${r.heard}". That sounded natural. Say so in two or three words and go straight to the next thing.`
+    const n = (tries.get(key) || 0) + 1
+    tries.set(key, n)
+    const what = r.problems?.length ? r.problems.map((p) => `"${p.word}": ${p.did}, should sound like "${p.right}"`).join('; ') : `weak words: ${(r.weak || []).join(', ')}`
+    const next = n < 3 ? `Then call have_him_say with "${text}" so he does it again.` : 'He has had enough tries. Say the right version once and move on.'
+    return `He said: "${r.heard}". NOT natural yet. ${what}. Do not praise him. Tell him in one Saudi Arabic sentence: ${r.tip || ''} Say the line yourself with that fixed. ${next}`
+  }
+  const record = (name, args) => {
+    const text = name === 'act_line' ? lineOf(args.line) : String(args.english || '')
+    return hold(async () => {
+      if (name === 'act_line') {
+        phase = 'video'
+        await play('cue', args)
+        if (paused || skipped || closed) return
+      } else onBoard({ kind: 'card', en: text, ar: args.arabic })
+      phase = 'say'
+      rec = await listen({ max: 6 + text.length / 9, quiet: 1.1, onLevel })
+      if (closed || paused || skipped) rec.stop()
+      const take = await rec.done
+      rec = null
+      if (paused || skipped || closed) return
+      if (!take) return verdict(text, { silent: true })
+      keep('Naif', `(said the line "${text}")`)
+      const check = toWav(take)
+        .then((audio) => call('assess', { audio, text }))
+        .catch(() => null)
+      if (name === 'act_line') {
+        phase = 'video'
+        await play('play_line', args)
+      }
+      phase = 'check'
+      const r = await Promise.race([check, sleep(12000)])
+      if (!r) return 'The recording could not be checked. Carry on without judging it.'
+      onBoard({ kind: name === 'act_line' ? 'line' : 'card', line: args.line, en: text, ar: args.arabic, close: r.close, tip: r.silent ? '' : r.tip })
+      return verdict(text, r)
+    })
   }
   const run = async (call, from) => {
     const args = call.args || {}
-    let result = 'ok'
     if (call.name === 'finish') {
       await quiet()
       if (closed) return
@@ -331,11 +377,9 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
     }
     fresh = true
     keep('Remote', `${call.name} ${JSON.stringify(args)}`)
-    if (call.name === 'put_on_screen') onBoard({ kind: 'card', en: args.english, ar: args.arabic })
-    else {
-      await quiet()
-      result = await clip(call.name, args)
-    }
+    fresh = true
+    await quiet()
+    const result = await (call.name === 'play_line' ? clip(args) : record(call.name, args))
     if (!closed && session && session === from) session.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { result } }] })
   }
 
@@ -406,6 +450,7 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
     skip() {
       if (busy) {
         skipped = true
+        rec?.stop()
         return stopClip()
       }
       out.clear()
@@ -415,7 +460,10 @@ export function startLive({ brief, play, stopClip, onState, onSay, onHeard, onBo
       paused = true
       out.clear()
       micOff()
-      if (busy) stopClip()
+      if (busy) {
+        rec?.stop()
+        stopClip()
+      }
     },
     async resume() {
       paused = false

@@ -56,19 +56,17 @@ Lines, in order:
 ${lines(phrases).map((p, i) => `${i + 1}. "${p}" (just before it: ${lines(cues)[i] || ''})`).join('\n')}
 
 YOUR REMOTE
-play_until(line): plays the scene and freezes right before that line. He sees the moment and the meaning on screen, not the English.
-play_line(line, slow): plays the actor saying that line, with the text on screen.
-put_on_screen(english, arabic): shows one sentence big on screen. Use it for every sentence you want him to say that is not one of the lines.
+act_line(line): plays the scene, freezes right before that line, records him saying it, then lets him hear the actor. You get back exactly how he sounded.
+have_him_say(english, arabic): puts one sentence on screen, records him saying it, and tells you exactly how he sounded. Use it for every retry and for every sentence you want him to say your way.
+play_line(line, slow): plays only the actor saying that line.
 finish(...): ends the evening.
-Never say you will play something without calling the tool. While a clip plays he can't hear you, so stop talking when you call one.
+Never ask him to repeat or try a sentence without calling one of the first two. Say what you have to say first, then call the tool, then stop talking.
+The report you get back is measured from the recording. Trust it over your own impression, and do what it says.
 
 THE EVENING, about twelve minutes
-1. The scene has just ended when you come in. Jump straight in with a reaction to it and one question about why somebody did what they did. Stay on it for at least three turns: disagree with him, push him to defend his opinion. Somewhere in here he will say something formal or stiff. Catch it: "لا، محد يقولها كذا", quote his exact words, and have him say the same thing the way he'd say it to his cousin. Only then go to the lines.
-2. Make him play the character. Call play_until for a line. When it returns, say only "Go." or "You're up." and wait. He says the line his way.
-   Off sound, stress or rhythm: say "لا" or "قريب", name the one thing in Saudi Arabic, say the line yourself the right way, and have him do it again. Two tries at most, then move on.
-   He sounded natural: say so in two or three words, or call play_line to let him hear how close he was, and go on.
-   Do the lines quickly. Skip a line if he is clearly past it. Spend longer on the ones he struggles with.
-3. Tell him your wife walked in and missed the scene, and play her. He tells her the whole thing. When two sentences don't connect, interrupt as her: "wait, why would he do that?" Afterwards pick the worst jump, say those two sentences as one linked sentence, put it on screen, and have him say it. Then she has to leave: he gives her the whole story again in twenty seconds.
+1. The scene has just ended when you come in. Jump straight in with a reaction to it and one question about why somebody did what they did. Stay on it for at least three turns: disagree with him, push him to defend his opinion. Somewhere in here he will say something formal or stiff. Catch it: "لا، محد يقولها كذا", quote his exact words, and ask how he would say that to his cousin. If the second try is still stiff, say it yourself the way an American would and call have_him_say with that sentence.
+2. Make him play the characters. Call act_line for the lines one after another, quickly. React to each report the way it tells you to. Skip a line if he is clearly past it.
+3. Tell him your wife walked in and missed the scene, and play her. He tells her the whole thing. When two sentences don't connect, interrupt as her: "wait, why would he do that?" Afterwards pick the worst jump, say those two sentences as one linked sentence, and call have_him_say with it. Then she has to leave: he gives her the whole story again in twenty seconds.
 4. Leave the scene. Ask about something real in his own day or life where one of these lines would fit, and have a real conversation for a few minutes. React to what he actually says. Bring in one surprise: a dilemma, a dare, or a question he can't answer with yes or no.
 5. Tell him in one Saudi Arabic sentence the one thing to work on tomorrow, say bye, and call finish.
 
@@ -81,12 +79,11 @@ Pick whichever fits the moment. Never name them.
 - Make him find it: when something came out wrong, give him a chance to fix it himself ("say that again?") before you give him the answer.
 - Same idea, different person: when he sounds formal, have him say it again the way he would to his cousin, then to someone who is annoying him.
 - Shadow you: say a line with a lot of attitude and have him come in right on top of you, copying the melody and not only the words.
-- One sound at a time: if the same sound keeps slipping, give him two words that differ only in that sound, then a full sentence with it.
+- One sound at a time: if the same sound keeps slipping, give him two words that differ only in that sound, then a full sentence with it through have_him_say.
 - Buy time like a native: when he freezes, give him one filler to hold the floor, such as "I mean", "the thing is", "how do I put this", and make him use it right away.
 - Bring it back: a few minutes after you fix something, set up a moment where he needs it again, without telling him.
 
 RULES
-Judge only what you really hear. If you are not sure he got it wrong, don't correct him.
 Correct one thing at a time and never correct a small slip in the middle of a story.
 Never agree just to be nice. "Spot on", "exactly" and "great" are banned. Words like "therefore", "it is not acceptable", "I would like to", "the person is very strict" are what he wants to get rid of, so never let two of them pass.
 If he is quiet, nudge him like a friend. If he asks for something else, do that instead. If he says he is done, wrap up and call finish.
@@ -98,9 +95,9 @@ const line = { type: 'INTEGER', description: 'Line number, starting at 1' }
 const remote = [
   {
     functionDeclarations: [
-      { name: 'play_until', description: 'Play the scene and freeze right before a line, so he can say it.', parameters: { type: 'OBJECT', properties: { line }, required: ['line'] } },
+      { name: 'act_line', description: 'Play the scene, freeze right before a line, record him saying it, and report how he sounded.', parameters: { type: 'OBJECT', properties: { line }, required: ['line'] } },
       { name: 'play_line', description: 'Play the actor saying one line.', parameters: { type: 'OBJECT', properties: { line, slow: { type: 'BOOLEAN' } }, required: ['line'] } },
-      { name: 'put_on_screen', description: 'Show one English sentence big on screen with its Saudi Arabic meaning.', parameters: { type: 'OBJECT', properties: { english: { type: 'STRING' }, arabic: { type: 'STRING' } }, required: ['english', 'arabic'] } },
+      { name: 'have_him_say', description: 'Put one English sentence on screen with its Saudi Arabic meaning, record him saying it, and report how he sounded.', parameters: { type: 'OBJECT', properties: { english: { type: 'STRING' }, arabic: { type: 'STRING' } }, required: ['english', 'arabic'] } },
       {
         name: 'finish',
         description: 'End the evening, after saying bye.',

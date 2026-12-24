@@ -131,7 +131,11 @@ summary { min-height: 40px; display: flex; align-items: center; cursor: pointer;
 .says:not(.you) b { color: var(--yellow); }
 .orb { --level: 0; display: grid; justify-items: center; gap: 16px; padding-top: 8px; font-weight: 700; }
 .orb i { width: 64px; height: 64px; border-radius: 50%; background: var(--ink); opacity: 0.25; transition: background 0.2s, opacity 0.2s, box-shadow 0.08s; }
-.orb.listen i { background: var(--red); opacity: 1; box-shadow: 0 0 0 calc(5px + var(--level) * 16px) rgb(224 40 26 / 0.3); }
+.verdict { margin-top: 8px; text-align: center; font-weight: 600; }
+.verdict b { background: #fff; padding: 2px 9px; border-radius: 7px; margin-inline-end: 4px; }
+.verdict.ok b { background: var(--ink); color: var(--yellow); }
+.orb.check i { animation: beat 0.5s infinite alternate; }
+.orb.listen i, .orb.say i { background: var(--red); opacity: 1; box-shadow: 0 0 0 calc(5px + var(--level) * 16px) rgb(224 40 26 / 0.3); }
 .orb.talk i { background: var(--ink); opacity: 1; animation: talk 0.42s infinite alternate ease-in-out; }
 .orb.wait i { animation: beat 0.7s infinite alternate; }
 .orb.scene { display: none; }
