@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { lessons as builtin } from './lessons.js'
+import { extra } from './extra.js'
 
 const KEY = 'mashhad.v2'
 const GAPS = [1, 3, 7, 16, 35]
 const COLORS = ['#ffc42e', '#ff7a5c', '#4fd1a5', '#6bbcff', '#ff9ec7']
-const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: false, pass: '' }
+const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, pass: '' }
 
 let state = load()
 const subs = new Set()
@@ -38,7 +39,14 @@ export const allLessons = (s = state) =>
   [...builtin, ...s.custom].map((l, n) => ({
     ...l,
     color: COLORS[n % COLORS.length],
-    phrases: l.phrases.map((p, i) => ({ ...p, key: `${l.id}:${i}`, ...s.timing[`${l.id}:${i}`] })),
+    links: l.links || extra[l.id]?.links || [],
+    phrases: l.phrases.map((p, i) => ({
+      ...p,
+      say: p.say || extra[l.id]?.say[i],
+      hard: p.hard?.map((h) => [h.en, h.ar]) || extra[l.id]?.hard[i] || [],
+      key: `${l.id}:${i}`,
+      ...s.timing[`${l.id}:${i}`],
+    })),
   }))
 
 export function findPhrase(key, s = state) {

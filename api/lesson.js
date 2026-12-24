@@ -21,7 +21,13 @@ phrases: exactly 5 lines in the order they are spoken, 3 to 9 words, that people
   start, end: seconds in the video where that line is spoken, as precise as you can, one decimal.
   ar: natural Saudi Arabic meaning.
   cue: one short Arabic sentence with the moment right before the line, without giving away the English.
-  tip: one short Arabic sentence on how it really sounds when linked, or when to use it.`,
+  tip: one short Arabic sentence, the one thing to watch when saying it, or when to use it.
+  say: how the whole line really sounds when linked, written in Arabic letters with short vowels. Use پ for p, ڤ for v, گ for hard g.
+  hard: the 1 or 2 hardest words or linked chunks for an Arabic speaker. en, and ar in Arabic letters.
+links: exactly 4 lines that retell this scene in order as one story, in your own words. Each line uses a spoken connector.
+  stem: the English opening with the connector wrapped in asterisks, like "*The thing is*,"
+  rest: the English ending of that line.
+  idea: Arabic meaning of the ending only.`,
       },
     ],
     obj({
@@ -29,7 +35,8 @@ phrases: exactly 5 lines in the order they are spoken, 3 to 9 words, that people
       start: num,
       end: num,
       before: str,
-      phrases: arr(obj({ en: str, start: num, end: num, ar: str, cue: str, tip: str })),
+      phrases: arr(obj({ en: str, start: num, end: num, ar: str, cue: str, tip: str, say: str, hard: arr(obj({ en: str, ar: str })) })),
+      links: arr(obj({ stem: str, rest: str, idea: str })),
     }),
   )
   if (out.phrases?.length < 3) return res.status(502).json({ error: 'upstream' })

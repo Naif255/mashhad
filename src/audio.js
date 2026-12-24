@@ -80,7 +80,7 @@ export async function listen({ max = 8, quiet = 1.2, onLevel }) {
       last = now
     }
     onLevel?.(Math.min(1, rms * 9))
-    if (now > max || (spoke > 0.25 && now - last > quiet) || (now > 6 && !spoke)) stop()
+    if (now > max || (spoke > 0.25 && now - last > quiet) || (now > 8 && !spoke)) stop()
   }, 50)
   return { stop, done }
 }
@@ -105,11 +105,29 @@ function trim(buffer) {
   return out
 }
 
+export function join(buffers, gap = 0.3) {
+  const ac = audioCtx()
+  const rate = buffers[0].sampleRate
+  const pad = Math.round(rate * gap)
+  const out = ac.createBuffer(1, buffers.reduce((n, b) => n + b.length + pad, 0), rate)
+  let at = 0
+  for (const b of buffers) {
+    out.getChannelData(0).set(b.getChannelData(0), at)
+    at += b.length + pad
+  }
+  return out
+}
+
 let playing
+export const hush = () => {
+  try {
+    playing?.stop()
+  } catch {}
+}
 export function play(buffer) {
   route('playback')
   const ac = audioCtx()
-  playing?.stop()
+  hush()
   return new Promise((done) => {
     const n = ac.createBufferSource()
     n.buffer = buffer

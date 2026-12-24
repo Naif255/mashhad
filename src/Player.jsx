@@ -32,8 +32,11 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
     yt.current?.loadVideoById({ videoId: video.current, startSeconds: j.from })
   }
   const captions = () => {
+    const p = yt.current
     try {
-      showCc.current ? yt.current?.loadModule?.('captions') : yt.current?.unloadModule?.('captions')
+      if (!showCc.current) return p?.unloadModule?.('captions')
+      p?.loadModule?.('captions')
+      p?.setOption?.('captions', 'fontSize', 3)
     } catch {}
   }
 
@@ -59,6 +62,11 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
               if (e.data !== 1) return
               setTap(false)
               captions()
+            },
+            onApiChange: () => {
+              try {
+                showCc.current && p.setOption('captions', 'fontSize', 3)
+              } catch {}
             },
             onError: (e) => {
               if (dead) return
@@ -113,7 +121,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
         video.current = id
         p.loadVideoById({ videoId: id, startSeconds: start })
       } else {
-        p.seekTo(start, true)
+        if (Math.abs(p.getCurrentTime() - start) > 0.5) p.seekTo(start, true)
         p.playVideo()
       }
       p.setPlaybackRate(rate)
@@ -122,6 +130,9 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
         const j = { from: start, to, seen: false, tries: 1, at: Date.now(), done: (ok) => (clearTimeout(hint), setTap(false), resolve(ok)) }
         job.current = j
       })
+    },
+    mute(on) {
+      on ? yt.current?.mute?.() : yt.current?.unMute?.()
     },
     pause() {
       job.current?.done(false)

@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, explain } from './api.js'
-import { audioCtx, play, toWav } from './audio.js'
+import { audioCtx, hush, join, play, toWav } from './audio.js'
+import { linkWords } from './extra.js'
 import { startCall } from './live.js'
 import { diff, finish, grade, plain, saidIt, set, setTiming, useStore } from './store.js'
 import Player from './Player.jsx'
 import { Caption, Mic } from './ui.jsx'
 
-const ACTS = { watch: 'شف', copy: 'قلّد', turn: 'دورك', write: 'اكتب', tell: 'احكِ' }
+const ACTS = { watch: 'شف', copy: 'قلّد', turn: 'دورك', write: 'اكتب', link: 'اربط' }
 
 export default function Session({ lesson, items, color, ai, onExit }) {
   const { cc } = useStore()
-  const acts = lesson ? Object.keys(ACTS) : ['turn']
+  const acts = lesson ? Object.keys(ACTS).filter((a) => a !== 'link' || lesson.links.length) : ['turn']
   const [act, setAct] = useState(acts[0])
   const [over, setOver] = useState(false)
   const [time, setTime] = useState(0)
@@ -18,14 +19,19 @@ export default function Session({ lesson, items, color, ai, onExit }) {
   const player = useRef(null)
   const list = lesson ? lesson.phrases.map((phrase) => ({ phrase, lesson })) : items
 
-  const go = (next) => {
+  const quiet = () => {
+    hush()
     player.current?.pause()
+    player.current?.mute(false)
+  }
+  const go = (next) => {
+    quiet()
     setAct(next)
   }
   const advance = () => {
     const n = acts[acts.indexOf(act) + 1]
     if (n) return go(n)
-    player.current?.pause()
+    quiet()
     finish(lesson?.id)
     setOver(true)
   }
@@ -57,7 +63,7 @@ export default function Session({ lesson, items, color, ai, onExit }) {
         ) : act === 'write' ? (
           <Write {...shared} />
         ) : (
-          <Tell {...shared} />
+          <Link {...shared} />
         )}
       </div>
     </main>
@@ -160,22 +166,38 @@ function Copy({ list, player, ai, onNext }) {
       <Dots n={list.length} i={i} />
       <Caption en={p.en} />
       <p className="ar">{p.ar}</p>
-      {verdict ? (
+      {verdict && (
         <p className="note"><b>{verdict.close ? 'قريب. ' : verdict.close === false ? 'لسه. ' : ''}</b>{verdict.tip || (verdict.weak?.length > 0 && <>اشتغل على: <bdi lang="en">{verdict.weak.join(', ')}</bdi></>)}</p>
-      ) : (
-        <p className="note">{p.tip}</p>
       )}
+      <Info p={p} />
       <Shift item={item} player={player} />
       <footer>
         <div className="trio">
           <button className="btn line" onClick={() => player.current.play(clip(item))}>اسمعه</button>
-          <Mic max={8} onStart={() => player.current.pause()} onDone={done} disabled={busy} label={busy ? 'اسمعه، ثم اسمعك' : mine ? 'مرة ثانية' : 'قلها مثله'} />
+          <Mic bare={!busy} max={8} onStart={() => player.current.pause()} onDone={done} disabled={busy} label={busy ? 'اسمعه، ثم اسمعك' : mine ? 'مرة ثانية' : 'قلها مثله'} />
           <button className="btn line" onClick={() => player.current.play(clip(item, 0.75))}>أبطأ</button>
         </div>
-        {mine && <button className="btn line" disabled={busy} onClick={() => both(mine)}>قارن صوتك بصوته</button>}
-        <button className="btn" onClick={() => (i + 1 < list.length ? setI(i + 1) : onNext())}>{i + 1 < list.length ? 'اللي بعدها' : 'خذ دوره في المشهد'}</button>
+        <div className="row">
+          {mine && <button className="btn line" disabled={busy} onClick={() => both(mine)}>قارن</button>}
+          <button className="btn" onClick={() => (i + 1 < list.length ? setI(i + 1) : onNext())}>{i + 1 < list.length ? 'اللي بعدها' : 'خذ دورك'}</button>
+        </div>
       </footer>
     </>
+  )
+}
+
+function Info({ p }) {
+  return (
+    <dl className="info">
+      {p.say && <div><dt>تنقال</dt><dd className="say">{p.say}</dd></div>}
+      {p.hard.length > 0 && (
+        <div>
+          <dt>الصعب فيها</dt>
+          <dd>{p.hard.map(([en, ar]) => <span className="hard" key={en}><bdi lang="en">{en}</bdi> <b>{ar}</b></span>)}</dd>
+        </div>
+      )}
+      <div><dt>انتبه</dt><dd>{p.tip}</dd></div>
+    </dl>
   )
 }
 
@@ -197,75 +219,117 @@ function Shift({ item, player }) {
   )
 }
 
-function Turn({ list, player, ready, onNext }) {
+const mask = (en) => plain(en).replace(/[A-Za-z']+/g, (w) => w[0] + '_'.repeat(Math.max(0, w.length - 1)))
+
+function Turn({ lesson, list, player, ready, onNext }) {
   const [i, setI] = useState(0)
   const [phase, setPhase] = useState('idle')
-  const [mine, setMine] = useState(null)
-  const [missed, setMissed] = useState(() => new Set())
+  const [hint, setHint] = useState(0)
+  const takes = useRef(new Map())
+  const missed = useRef(new Set())
+  const run = useRef(0)
   const item = list[i]
-  const p = item?.phrase
-  const alive = useRef(true)
-  useEffect(() => {
-    alive.current = true
-    return () => void (alive.current = false)
-  }, [])
+  const p = item.phrase
+  useEffect(() => () => void run.current++, [])
 
   const lead = async (n) => {
+    const id = ++run.current
     const { phrase, lesson } = list[n]
-    const prev = n > 0 && list[n - 1].lesson.id === lesson.id ? list[n - 1].phrase.end : 0
     setI(n)
-    setMine(null)
+    setHint(0)
     setPhase('lead')
-    const to = phrase.start - 0.12
-    const from = Math.max(prev + 0.1, lesson.start, phrase.start - 9)
-    if (to - from > 0.5) await player.current.play({ id: lesson.videoId, from, to })
-    if (alive.current) setPhase('mine')
+    const from = Math.max(0, phrase.start - 7)
+    const to = phrase.start - 0.3
+    if (to - from > 1) await player.current.play({ id: lesson.videoId, from, to })
+    if (id === run.current) setPhase('mine')
   }
   const said = async (take) => {
-    setMine(take)
+    const id = ++run.current
+    if (take) takes.current.set(p.key, take)
+    if (!take || hint > 1) missed.current.add(p.key)
     setPhase('theirs')
     await player.current.play(clip(item))
-    if (alive.current) setPhase('shown')
+    if (take && id === run.current) await play(take)
+    if (id === run.current) setPhase('shown')
   }
-  const next = (ok) => {
-    const m = new Set(missed)
-    ok ? m.delete(p.key) : m.add(p.key)
-    setMissed(m)
+  const next = () => {
+    hush()
     if (i + 1 < list.length) return lead(i + 1)
-    grade(list.map((x) => x.phrase.key), m)
-    onNext()
+    grade(list.map((x) => x.phrase.key), missed.current)
+    if (!lesson || !takes.current.size) return onNext()
+    player.current.pause()
+    setPhase('ready')
+  }
+  const dub = async () => {
+    const id = ++run.current
+    const live = () => id === run.current
+    setPhase('dub')
+    let at = Math.max(lesson.start, lesson.phrases[0].start - 5)
+    for (const q of lesson.phrases) {
+      if (q.start - at > 9) at = q.start - 5
+      if (q.start - at > 0.3) await player.current.play({ id: lesson.videoId, from: at, to: q.start })
+      if (!live()) return
+      const take = takes.current.get(q.key)
+      if (take) player.current.mute(true)
+      const mine = take && play(take)
+      await player.current.play({ id: lesson.videoId, from: q.start, to: q.end })
+      await mine
+      if (!live()) return
+      player.current.mute(false)
+      at = q.end
+    }
+    await player.current.play({ id: lesson.videoId, from: at, to: Math.min(lesson.end, at + 3) })
+    if (live()) setPhase('ready')
   }
 
   if (phase === 'idle')
     return (
       <>
-        <h2>الحين أنت داخل المشهد</h2>
-        <p className="lead">المشهد يمشي، ويوقف قبل كل جملة. قلها أنت، وبعدها يكمّل وتسمعه يقولها.</p>
+        <h2>الحين أنت واحد منهم</h2>
+        <ol className="how">
+          <li>المشهد يمشي ويوقف قبل الجملة.</li>
+          <li>خذ راحتك، واضغط المايك وقلها.</li>
+          <li>بالأخير تشوف المشهد كامل بصوتك.</li>
+        </ol>
         <footer><button className="btn" disabled={!ready} onClick={() => (audioCtx(), lead(0))}>{ready ? 'أكشن' : 'يفتح المقطع…'}</button></footer>
+      </>
+    )
+  if (phase === 'ready' || phase === 'dub')
+    return (
+      <>
+        <h1>{phase === 'dub' ? 'هذا صوتك' : 'المشهد جاهز بصوتك'}</h1>
+        <p className="lead">{phase === 'dub' ? 'صوت الشخصية يختفي عند كل جملة قلتها، ويطلع صوتك مكانه.' : 'ركّبنا جملك مكان كلام الشخصيات.'}</p>
+        <footer>
+          {phase === 'ready' && <button className="btn" onClick={dub}>شف المشهد بصوتك</button>}
+          <button className="btn line" onClick={onNext}>كمّل</button>
+        </footer>
       </>
     )
   const reveal = phase === 'theirs' || phase === 'shown'
   return (
     <>
       <Dots n={list.length} i={i} />
-      {reveal ? <Caption en={p.en} /> : <p className="cue">{p.cue}</p>}
+      <h2>{phase === 'lead' ? 'شف وين وصلوا' : phase === 'mine' ? 'دورك' : 'كذا قالها'}</h2>
+      {reveal || hint > 1 ? <Caption en={p.en} /> : <p className="cue">{p.cue}</p>}
       <p className="ar">{p.ar}</p>
+      {hint === 1 && !reveal && <p className="mask" dir="ltr" lang="en">{mask(p.en)}</p>}
+      {(reveal || hint > 1) && p.say && <p className="ar say">{p.say}</p>}
       <footer>
-        {phase === 'lead' && <button className="btn line" onClick={() => (player.current.pause(), setPhase('mine'))}>جاهز، أقولها</button>}
+        {phase === 'lead' && <button className="btn line" onClick={() => (run.current++, player.current.pause(), setPhase('mine'))}>أعرفها، دوري</button>}
         {phase === 'mine' && (
           <>
-            <Mic auto key={i} max={8} label="دورك" onDone={said} />
-            <button className="btn line" onClick={() => said(null)}>ما أذكرها، سمّعني</button>
+            <Mic key={i} max={9} label="اضغط وقلها" onDone={said} />
+            <div className="row">
+              <button className="btn line" onClick={() => lead(i)}>عِد اللي قبلها</button>
+              {hint < 2 && <button className="btn line" onClick={() => setHint(hint + 1)}>{hint ? 'ورّني الجملة' : 'تلميح'}</button>}
+            </div>
           </>
         )}
         {phase === 'shown' && (
-          <>
-            {mine && <button className="btn line" onClick={() => play(mine)}>اسمع نفسك</button>}
-            <div className="row">
-              <button className="btn line" onClick={() => next(false)}>ما ضبطت</button>
-              <button className="btn" onClick={() => next(true)}>ضبطت</button>
-            </div>
-          </>
+          <div className="row">
+            <button className="btn line" onClick={() => (hush(), setHint(0), setPhase('mine'))}>أعيدها</button>
+            <button className="btn" onClick={next}>{i + 1 < list.length ? 'اللي بعدها' : 'خلصت'}</button>
+          </div>
         )}
       </footer>
     </>
@@ -312,46 +376,90 @@ function Write({ list, player, onNext }) {
   )
 }
 
-const LINKS = ['So…', 'And then…', 'The thing is…', 'It turned out…', 'Anyway…']
-
-function Tell({ lesson, player, ai, onNext }) {
-  const [take, setTake] = useState(null)
-  const [first, setFirst] = useState(null)
+function Link({ lesson, player, ai, onNext }) {
+  const { links } = lesson
+  const [i, setI] = useState(0)
+  const [phase, setPhase] = useState('mine')
   const [told, setTold] = useState(null)
   const [busy, setBusy] = useState(false)
-  const done = async (t) => {
-    setTake(t)
-    if (!first) setFirst(t)
-    if (!ai.gemini) return play(t)
-    setBusy(true)
-    try {
-      setTold(await call('retell', { audio: await toWav(t), before: lesson.before }))
-    } catch (e) {
-      setTold({ fix: explain(e) })
-    }
-    setBusy(false)
+  const takes = useRef([])
+  const run = useRef(0)
+  const x = links[i]
+  useEffect(() => () => void run.current++, [])
+
+  const said = async (take) => {
+    takes.current[i] = take
+    setPhase('shown')
+    if (take) await play(take)
   }
+  const next = () => {
+    hush()
+    if (i + 1 < links.length) return setI(i + 1), setPhase('mine')
+    setPhase('story')
+    const mine = takes.current.filter(Boolean)
+    if (!ai.gemini || !mine.length) return
+    setBusy(true)
+    toWav(join(mine))
+      .then((audio) => call('retell', { audio, before: lesson.before }))
+      .then(setTold, (e) => setTold({ fix: explain(e) }))
+      .finally(() => setBusy(false))
+  }
+  const story = async () => {
+    const id = ++run.current
+    player.current.mute(true)
+    player.current.play({ id: lesson.videoId, from: lesson.start, to: lesson.end })
+    await play(join(takes.current.filter(Boolean), 0.35))
+    if (id !== run.current) return
+    player.current.pause()
+    player.current.mute(false)
+  }
+
+  if (phase === 'story')
+    return (
+      <>
+        <h1>هذي قصتك</h1>
+        <ol className="tale" dir="ltr" lang="en">
+          {links.map((l) => <li key={l.rest}><Stem text={l.stem} /> {l.rest}</li>)}
+        </ol>
+        {busy && <p className="note" role="status">يسمع قصتك…</p>}
+        {told && !busy && <div className="note"><p>{told.fix}</p>{told.natural && <p dir="ltr" lang="en"><b>{told.natural}</b></p>}</div>}
+        {ai.gemini && <Call lesson={lesson} player={player} />}
+        <footer>
+          {takes.current.some(Boolean) && <button className="btn" onClick={story}>اسمعها كاملة بصوتك</button>}
+          <div className="row">
+            <button className="btn line" onClick={() => (hush(), (takes.current = []), setTold(null), setI(0), setPhase('mine'))}>من جديد</button>
+            <button className="btn line" onClick={onNext}>خلصت المشهد</button>
+          </div>
+        </footer>
+      </>
+    )
   return (
     <>
-      <h2>{take ? 'مرة ثانية، أقصر وأسرع' : 'احكِ لصاحبك وش صار'}</h2>
-      <p className="lead">مين كان، وش صار، ووش اللي يضحك. اربط كلامك بهذي:</p>
-      <p className="links" dir="ltr" lang="en">{LINKS.map((x) => <span key={x}>{x}</span>)}</p>
-      {busy && <p className="note" role="status">يسمعك…</p>}
-      {told && !busy && (
-        <div className="note">
-          <p>{told.fix}</p>
-          {told.natural && <p dir="ltr" lang="en"><b>{told.natural}</b></p>}
-        </div>
-      )}
-      {ai.gemini && <Call lesson={lesson} player={player} />}
+      <Dots n={links.length} i={i} />
+      <h2>{phase === 'mine' ? 'كمّلها بصوتك، من أولها' : 'وحدة من الطرق'}</h2>
+      <p className="caption" dir="ltr" lang="en"><span><Stem text={x.stem} /> {phase === 'mine' ? '…' : x.rest}</span></p>
+      <p className="ar">{x.idea}</p>
+      <dl className="info">
+        {linkWords(x.stem).filter(([, m]) => m).map(([w, m]) => <div key={w}><dt lang="en" dir="ltr">{w}</dt><dd>{m}</dd></div>)}
+      </dl>
       <footer>
-        <Mic key={take ? 2 : 1} max={take ? 25 : 40} quiet={3} label={take ? '25 ثانية' : '40 ثانية'} onStart={() => player.current.pause()} onDone={done} disabled={busy} />
-        {take && <button className="btn line" onClick={async () => (first !== take && (await play(first)), play(take))}>{first !== take ? 'اسمع الأولى ثم الأخيرة' : 'اسمع نفسك'}</button>}
-        <button className="btn" onClick={onNext}>خلصت المشهد</button>
+        {phase === 'mine' ? (
+          <>
+            <Mic key={i} max={14} quiet={1.8} label="اضغط وكمّل" onStart={() => player.current.pause()} onDone={said} />
+            <button className="btn line" onClick={() => said(null)}>ورّني</button>
+          </>
+        ) : (
+          <div className="row">
+            <button className="btn line" onClick={() => (hush(), setPhase('mine'))}>أعيدها</button>
+            <button className="btn" onClick={next}>{i + 1 < links.length ? 'وبعدين؟' : 'اسمع قصتي'}</button>
+          </div>
+        )}
       </footer>
     </>
   )
 }
+
+const Stem = ({ text }) => text.split('*').map((t, i) => (i % 2 ? <b key={i}>{t}</b> : t))
 
 function Call({ lesson, player }) {
   const [state, setState] = useState('idle')

@@ -8,7 +8,7 @@ export default guard(async (req, res) => {
     [
       { inlineData: { mimeType: 'audio/wav', data: audio } },
       {
-        text: `A Saudi man with good but formal English is retelling a sitcom scene in his own words, as if telling a friend. Scene, in Arabic: ${String(before || '').slice(0, 500)}
+        text: `A Saudi man with good but formal English is retelling a sitcom scene, as if telling a friend. The recording is several short takes joined together. Scene, in Arabic: ${String(before || '').slice(0, 500)}
 silent: true if there is no intelligible speech.
 said: what he actually said, transcribed faithfully.
 natural: the same story with the same facts, told the way an American would tell a friend. Clear order: who and where, what happened, the funny part. 2 to 4 short spoken sentences, contractions, everyday words. Join choppy sentences with spoken connectors such as so, and then, the thing is, it turned out, anyway, that's why, plus. Never therefore, moreover, furthermore. Add no facts he did not say.

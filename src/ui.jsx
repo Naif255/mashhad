@@ -9,7 +9,7 @@ export function Caption({ en, small }) {
   )
 }
 
-export function Mic({ onDone, onStart, auto, max, quiet, label, disabled }) {
+export function Mic({ onDone, onStart, auto, max, quiet, label, disabled, bare }) {
   const [state, setState] = useState('idle')
   const [note, setNote] = useState(null)
   const ring = useRef(null)
@@ -48,7 +48,7 @@ export function Mic({ onDone, onStart, auto, max, quiet, label, disabled }) {
   }, [])
 
   return (
-    <div className="mic">
+    <div className={`mic ${bare ? 'bare' : ''}`}>
       <button
         ref={ring}
         className={state}
@@ -59,7 +59,7 @@ export function Mic({ onDone, onStart, auto, max, quiet, label, disabled }) {
       >
         <i />
       </button>
-      <p role="status">{note || (state === 'on' ? 'أسمعك، تكلم' : state === 'open' ? 'لحظة…' : label)}</p>
+      <p role="status">{bare && !note && state === 'idle' ? null : note || (state === 'on' ? 'أسمعك، تكلم' : state === 'open' ? 'لحظة…' : label)}</p>
     </div>
   )
 }
