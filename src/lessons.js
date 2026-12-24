@@ -52,110 +52,6 @@ export const lessons = [
     ]
   },
   {
-    "id": "meal",
-    "videoId": "dQQnhq3tf1I",
-    "title": "الشوربة تنحسب وجبة؟",
-    "episode": "The Soup",
-    "frame": 2,
-    "start": 130,
-    "end": 197,
-    "before": "جيري عازم بانيا مقابل البدلة، ويبي يخلص منه. بس بانيا يطلب شوربة بس.",
-    "phrases": [
-      {
-        "en": "I'll *save* the *meal* for a*noth*er time.",
-        "ar": "بخلي الوجبة لوقت ثاني.",
-        "cue": "بانيا ما يبي يحرق العزيمة على شوربة.",
-        "tip": "for هنا fer قصيرة.",
-        "start": 148.28,
-        "end": 149.72
-      },
-      {
-        "en": "I'm not *that* *hung*ry.",
-        "ar": "مو جوعان لذيك الدرجة.",
-        "cue": "جيري يستغرب، وبانيا يبرر.",
-        "tip": "that هنا تعني: لهالدرجة. طلّع لسانك في th.",
-        "start": 159.24,
-        "end": 161.34
-      },
-      {
-        "en": "You're sup*posed* to buy me a *meal*.",
-        "ar": "المفروض تعزمني على وجبة.",
-        "cue": "جيري يقول الشوربة تنحسب. بانيا يذكّره بالاتفاق.",
-        "tip": "supposed to تصير suh-pohs-tuh.",
-        "start": 174.04,
-        "end": 175.56
-      },
-      {
-        "en": "I'm not *stop*ping you from *eat*ing.",
-        "ar": "ما أحد ماسكك، كُل.",
-        "cue": "بانيا يتشكى، وجيري يرد عليه.",
-        "tip": "stop someone from وبعدها ing.",
-        "start": 175.52,
-        "end": 177.09
-      },
-      {
-        "en": "Who *told* you to have a *hot* dog?",
-        "ar": "ومن قال لك تاكل هوت دوق؟",
-        "cue": "بانيا يقول إنه أكل قبل. جيري طفح كيله.",
-        "tip": "told you تصير tohl-juh.",
-        "start": 185.76,
-        "end": 187.13
-      }
-    ]
-  },
-  {
-    "id": "suitback",
-    "videoId": "dQQnhq3tf1I",
-    "title": "أبي بدلتي ترجع",
-    "episode": "The Soup",
-    "frame": 0,
-    "start": 207,
-    "end": 291,
-    "before": "بانيا يلقى جيري مرة ثانية في القهوة، وللحين يقول إن له عزيمة.",
-    "phrases": [
-      {
-        "en": "Can I *squeeze* in?",
-        "ar": "توسّعون لي شوي؟",
-        "cue": "بانيا يبي يجلس معهم غصب.",
-        "tip": "squeeze in لأي مكان ضيق، حتى المواعيد.",
-        "start": 222.48,
-        "end": 224.38
-      },
-      {
-        "en": "I *tried* to *do* that.",
-        "ar": "حاولت أسوي كذا.",
-        "cue": "بانيا يبي مطعم فخم. جيري سبق وعزمه.",
-        "tip": "tried to تصير try-tuh.",
-        "start": 262.6,
-        "end": 264.08
-      },
-      {
-        "en": "This com*pletes* the trans*ac*tion.",
-        "ar": "وكذا خلصت الصفقة.",
-        "cue": "جيري يعلن إن الدين انتهى.",
-        "tip": "رسمية عن قصد، وهذا اللي يضحك. قلها بجدية.",
-        "start": 267.04,
-        "end": 269.61
-      },
-      {
-        "en": "I've been doing some *think*ing.",
-        "ar": "قعدت أفكر بالموضوع.",
-        "cue": "بانيا يمهّد لطلب ثقيل.",
-        "tip": "تنقال قبل أي خبر مو حلو.",
-        "start": 276.04,
-        "end": 277.29
-      },
-      {
-        "en": "I gave it a*way*.",
-        "ar": "عطيتها أحد.",
-        "cue": "بانيا يبي بدلته، وجيري ما عادت عنده.",
-        "tip": "gave it away تلتصق: gay-vi-duh-way.",
-        "start": 280.24,
-        "end": 281.24
-      }
-    ]
-  },
-  {
     "id": "thief",
     "videoId": "KFUm6TnbuGM",
     "title": "جيري يكلم الحرامي",
@@ -208,54 +104,54 @@ export const lessons = [
     ]
   },
   {
-    "id": "reservation",
-    "videoId": "KFUm6TnbuGM",
-    "title": "حجزت سيارة وما لقاها",
-    "episode": "The Alternate Side",
-    "frame": 2,
-    "start": 125,
-    "end": 206,
-    "before": "جيري حاجز سيارة، وصل المكتب، وقالوا له ما بقى شي.",
+    "id": "soupline",
+    "videoId": "RqlQYBcsq54",
+    "title": "الشوربة لها قوانين",
+    "episode": "The Soup Nazi",
+    "frame": 1,
+    "start": 0,
+    "end": 62,
+    "before": "أحسن شوربة في المدينة، بس صاحبها عصبي. أي غلطة في الطلب تنطرد.",
     "phrases": [
       {
-        "en": "We *ran out* of *cars*.",
-        "ar": "خلصت علينا السيارات.",
-        "cue": "الموظفة لقت حجزه، بس عندها خبر سيئ.",
-        "tip": "ran out of تصير ran-ow-duh.",
-        "start": 138.52,
-        "end": 139.68
+        "en": "I'm not letting you *cut* in *line*.",
+        "ar": "ما بخليك تدخل قدامي بالطابور.",
+        "cue": "جورج شاف جيري بالطابور ويبي يدخل معه.",
+        "tip": "cut in line تصير kuh-din-line.",
+        "start": 11.44,
+        "end": 13.36
       },
       {
-        "en": "*That's* why you *have* the reser*va*tion.",
-        "ar": "عشان كذا أصلاً الواحد يحجز.",
-        "cue": "جيري يشرح لها وش يعني حجز.",
-        "tip": "that's why تفتح أي توضيح.",
-        "start": 143.28,
-        "end": 145.21
+        "en": "If he *catch*es us, we're *done*.",
+        "ar": "لو صادنا، رحنا فيها.",
+        "cue": "جيري خايف من صاحب المحل.",
+        "tip": "في المشهد يكمّلها: ما عاد ناخذ شوربة أبد.",
+        "start": 14.32,
+        "end": 15.31
       },
       {
-        "en": "You know how to *take* the reservation…",
-        "ar": "تعرفون تاخذون الحجز…",
-        "cue": "جيري يبدأ محاضرته المشهورة.",
-        "tip": "وقّف شوي بعدها، النكتة في اللي بعدها.",
-        "start": 156.08,
-        "end": 158.09
+        "en": "Just for*get* it. Let it *go*.",
+        "ar": "انسها، خلها تمشي.",
+        "cue": "جورج ناقصه خبز، وجيري يترجاه يسكت.",
+        "tip": "forget it تصير fer-geh-dit.",
+        "start": 42.56,
+        "end": 43.78
       },
       {
-        "en": "…you just don't know how to *hold* the reservation.",
-        "ar": "…بس ما تعرفون تحفظونه.",
-        "cue": "يكمّل الضربة.",
-        "tip": "الضغط كله على hold، عشان يقابل take.",
-        "start": 158.04,
-        "end": 161.53
+        "en": "I think you for*got* my *bread*.",
+        "ar": "أظنك نسيت خبزي.",
+        "cue": "جورج ما قدر يسكت.",
+        "tip": "I think تلطّف الطلب، بس ما نفعته.",
+        "start": 48.08,
+        "end": 49.57
       },
       {
-        "en": "There's *noth*ing we can *do*.",
-        "ar": "ما بيدنا شي.",
-        "cue": "الموظفة رجعت من عند المشرفة.",
-        "tip": "can هنا kin قصيرة جداً.",
-        "start": 200.28,
-        "end": 201.46
+        "en": "*Ev*eryone in front of me got *free* bread.",
+        "ar": "كل اللي قدامي أخذوا خبز مجاني.",
+        "cue": "قال له بفلوس، وجورج يجادل.",
+        "tip": "front of me تصير frun-tuh-mee.",
+        "start": 52.48,
+        "end": 54.31
       }
     ]
   },
@@ -312,110 +208,6 @@ export const lessons = [
     ]
   },
   {
-    "id": "discount",
-    "videoId": "XPndepdJQ6w",
-    "title": "كريمر عنده واسطة",
-    "episode": "The Glasses",
-    "frame": 1,
-    "start": 36,
-    "end": 98,
-    "before": "جورج ضيّع نظارته، وكريمر يقول له رح لصاحبي، بيعطيك خصم.",
-    "phrases": [
-      {
-        "en": "You know what you *ought* to do?",
-        "ar": "تدري وش المفروض تسوي؟",
-        "cue": "كريمر عنده الحل.",
-        "tip": "what you تصير whuh-chuh، و ought to تصير aw-duh.",
-        "start": 50.36,
-        "end": 51.3
-      },
-      {
-        "en": "What do I *have* to do?",
-        "ar": "وش المطلوب مني؟",
-        "cue": "جورج اقتنع بالخصم.",
-        "tip": "whuh-duh-why-HAF-tuh-do.",
-        "start": 65.6,
-        "end": 66.35
-      },
-      {
-        "en": "You just gotta *men*tion my *name*.",
-        "ar": "بس قل له من طرفي.",
-        "cue": "كريمر يشوفها أسهل شي.",
-        "tip": "gotta تصير gah-duh.",
-        "start": 66.2,
-        "end": 67.56
-      },
-      {
-        "en": "That guy *owes* me *big* time.",
-        "ar": "هالرجال لي عليه جميل كبير.",
-        "cue": "جورج رجع بدون خصم. كريمر مو مصدق.",
-        "tip": "owes تنتهي بـ z.",
-        "start": 91.08,
-        "end": 92.61
-      },
-      {
-        "en": "I'm gonna go *down* there *with* you.",
-        "ar": "بروح معك له الحين.",
-        "cue": "كريمر قرر يحلها بنفسه.",
-        "tip": "going to go تصير guh-nuh-go.",
-        "start": 95.12,
-        "end": 96.19
-      }
-    ]
-  },
-  {
-    "id": "dwayne",
-    "videoId": "XPndepdJQ6w",
-    "title": "كريمر يطالب بحقه",
-    "episode": "The Glasses",
-    "frame": 2,
-    "start": 119,
-    "end": 176,
-    "before": "كريمر وصل المحل، وصاحبه دوين ناسي الجميل اللي عليه.",
-    "phrases": [
-      {
-        "en": "What is *go*ing on here?",
-        "ar": "وش السالفة هنا؟",
-        "cue": "كريمر داخل معصب.",
-        "tip": "الضغط على going يعطيها عصبية.",
-        "start": 122.2,
-        "end": 123.84
-      },
-      {
-        "en": "Who said *an*ything about a *dis*count?",
-        "ar": "ومن جاب طاري الخصم؟",
-        "cue": "دوين يسوي نفسه ما يدري.",
-        "tip": "ممتازة إذا أحد افترض شي ما قلته.",
-        "start": 132.6,
-        "end": 134.36
-      },
-      {
-        "en": "How *quick*ly we for*get*.",
-        "ar": "ما شاء الله، ما أسرع ما ننسى.",
-        "cue": "كريمر يذكّره بطريقة ساخرة.",
-        "tip": "قلها ببطء. السخرية في البطء.",
-        "start": 135.2,
-        "end": 136.98
-      },
-      {
-        "en": "You *owe* me, buddy.",
-        "ar": "لي عليك جميل يا صاحبي.",
-        "cue": "كريمر يدخل في الموضوع.",
-        "tip": "اضغط على owe، و buddy تنزل.",
-        "start": 137.96,
-        "end": 139.23
-      },
-      {
-        "en": "Just put that thing a*way*.",
-        "ar": "بس شيل هالشي من قدامي.",
-        "cue": "دوين استسلم وما يبي يشوف الحلا.",
-        "tip": "put that thing away: ال t في put ما تنسمع.",
-        "start": 174.04,
-        "end": 175.4
-      }
-    ]
-  },
-  {
     "id": "takeout",
     "videoId": "6LsoNyy02LA",
     "title": "جوعانين والفيلم بيبدأ",
@@ -468,6 +260,110 @@ export const lessons = [
     ]
   },
   {
+    "id": "reservation",
+    "videoId": "KFUm6TnbuGM",
+    "title": "حجزت سيارة وما لقاها",
+    "episode": "The Alternate Side",
+    "frame": 2,
+    "start": 125,
+    "end": 206,
+    "before": "جيري حاجز سيارة، وصل المكتب، وقالوا له ما بقى شي.",
+    "phrases": [
+      {
+        "en": "We *ran out* of *cars*.",
+        "ar": "خلصت علينا السيارات.",
+        "cue": "الموظفة لقت حجزه، بس عندها خبر سيئ.",
+        "tip": "ran out of تصير ran-ow-duh.",
+        "start": 138.52,
+        "end": 139.68
+      },
+      {
+        "en": "*That's* why you *have* the reser*va*tion.",
+        "ar": "عشان كذا أصلاً الواحد يحجز.",
+        "cue": "جيري يشرح لها وش يعني حجز.",
+        "tip": "that's why تفتح أي توضيح.",
+        "start": 143.28,
+        "end": 145.21
+      },
+      {
+        "en": "You know how to *take* the reservation…",
+        "ar": "تعرفون تاخذون الحجز…",
+        "cue": "جيري يبدأ محاضرته المشهورة.",
+        "tip": "وقّف شوي بعدها، النكتة في اللي بعدها.",
+        "start": 156.08,
+        "end": 158.09
+      },
+      {
+        "en": "…you just don't know how to *hold* the reservation.",
+        "ar": "…بس ما تعرفون تحفظونه.",
+        "cue": "يكمّل الضربة.",
+        "tip": "الضغط كله على hold، عشان يقابل take.",
+        "start": 158.04,
+        "end": 161.53
+      },
+      {
+        "en": "There's *noth*ing we can *do*.",
+        "ar": "ما بيدنا شي.",
+        "cue": "الموظفة رجعت من عند المشرفة.",
+        "tip": "can هنا kin قصيرة جداً.",
+        "start": 200.28,
+        "end": 201.46
+      }
+    ]
+  },
+  {
+    "id": "discount",
+    "videoId": "XPndepdJQ6w",
+    "title": "كريمر عنده واسطة",
+    "episode": "The Glasses",
+    "frame": 1,
+    "start": 36,
+    "end": 98,
+    "before": "جورج ضيّع نظارته، وكريمر يقول له رح لصاحبي، بيعطيك خصم.",
+    "phrases": [
+      {
+        "en": "You know what you *ought* to do?",
+        "ar": "تدري وش المفروض تسوي؟",
+        "cue": "كريمر عنده الحل.",
+        "tip": "what you تصير whuh-chuh، و ought to تصير aw-duh.",
+        "start": 50.36,
+        "end": 51.3
+      },
+      {
+        "en": "What do I *have* to do?",
+        "ar": "وش المطلوب مني؟",
+        "cue": "جورج اقتنع بالخصم.",
+        "tip": "whuh-duh-why-HAF-tuh-do.",
+        "start": 65.6,
+        "end": 66.35
+      },
+      {
+        "en": "You just gotta *men*tion my *name*.",
+        "ar": "بس قل له من طرفي.",
+        "cue": "كريمر يشوفها أسهل شي.",
+        "tip": "gotta تصير gah-duh.",
+        "start": 66.2,
+        "end": 67.56
+      },
+      {
+        "en": "That guy *owes* me *big* time.",
+        "ar": "هالرجال لي عليه جميل كبير.",
+        "cue": "جورج رجع بدون خصم. كريمر مو مصدق.",
+        "tip": "owes تنتهي بـ z.",
+        "start": 91.08,
+        "end": 92.61
+      },
+      {
+        "en": "I'm gonna go *down* there *with* you.",
+        "ar": "بروح معك له الحين.",
+        "cue": "كريمر قرر يحلها بنفسه.",
+        "tip": "going to go تصير guh-nuh-go.",
+        "start": 95.12,
+        "end": 96.19
+      }
+    ]
+  },
+  {
     "id": "mood",
     "videoId": "6LsoNyy02LA",
     "title": "جورج فاتته المكالمة",
@@ -516,6 +412,58 @@ export const lessons = [
         "tip": "get out of here تصير geh-dow-duh-heer.",
         "start": 124.8,
         "end": 126.24
+      }
+    ]
+  },
+  {
+    "id": "meal",
+    "videoId": "dQQnhq3tf1I",
+    "title": "الشوربة تنحسب وجبة؟",
+    "episode": "The Soup",
+    "frame": 2,
+    "start": 130,
+    "end": 197,
+    "before": "جيري عازم بانيا مقابل البدلة، ويبي يخلص منه. بس بانيا يطلب شوربة بس.",
+    "phrases": [
+      {
+        "en": "I'll *save* the *meal* for a*noth*er time.",
+        "ar": "بخلي الوجبة لوقت ثاني.",
+        "cue": "بانيا ما يبي يحرق العزيمة على شوربة.",
+        "tip": "for هنا fer قصيرة.",
+        "start": 148.28,
+        "end": 149.72
+      },
+      {
+        "en": "I'm not *that* *hung*ry.",
+        "ar": "مو جوعان لذيك الدرجة.",
+        "cue": "جيري يستغرب، وبانيا يبرر.",
+        "tip": "that هنا تعني: لهالدرجة. طلّع لسانك في th.",
+        "start": 159.24,
+        "end": 161.34
+      },
+      {
+        "en": "You're sup*posed* to buy me a *meal*.",
+        "ar": "المفروض تعزمني على وجبة.",
+        "cue": "جيري يقول الشوربة تنحسب. بانيا يذكّره بالاتفاق.",
+        "tip": "supposed to تصير suh-pohs-tuh.",
+        "start": 174.04,
+        "end": 175.56
+      },
+      {
+        "en": "I'm not *stop*ping you from *eat*ing.",
+        "ar": "ما أحد ماسكك، كُل.",
+        "cue": "بانيا يتشكى، وجيري يرد عليه.",
+        "tip": "stop someone from وبعدها ing.",
+        "start": 175.52,
+        "end": 177.09
+      },
+      {
+        "en": "Who *told* you to have a *hot* dog?",
+        "ar": "ومن قال لك تاكل هوت دوق؟",
+        "cue": "بانيا يقول إنه أكل قبل. جيري طفح كيله.",
+        "tip": "told you تصير tohl-juh.",
+        "start": 185.76,
+        "end": 187.13
       }
     ]
   },
@@ -624,54 +572,54 @@ export const lessons = [
     ]
   },
   {
-    "id": "soupline",
-    "videoId": "RqlQYBcsq54",
-    "title": "الشوربة لها قوانين",
-    "episode": "The Soup Nazi",
-    "frame": 1,
-    "start": 0,
-    "end": 62,
-    "before": "أحسن شوربة في المدينة، بس صاحبها عصبي. أي غلطة في الطلب تنطرد.",
+    "id": "dwayne",
+    "videoId": "XPndepdJQ6w",
+    "title": "كريمر يطالب بحقه",
+    "episode": "The Glasses",
+    "frame": 2,
+    "start": 119,
+    "end": 176,
+    "before": "كريمر وصل المحل، وصاحبه دوين ناسي الجميل اللي عليه.",
     "phrases": [
       {
-        "en": "I'm not letting you *cut* in *line*.",
-        "ar": "ما بخليك تدخل قدامي بالطابور.",
-        "cue": "جورج شاف جيري بالطابور ويبي يدخل معه.",
-        "tip": "cut in line تصير kuh-din-line.",
-        "start": 11.44,
-        "end": 13.36
+        "en": "What is *go*ing on here?",
+        "ar": "وش السالفة هنا؟",
+        "cue": "كريمر داخل معصب.",
+        "tip": "الضغط على going يعطيها عصبية.",
+        "start": 122.2,
+        "end": 123.84
       },
       {
-        "en": "If he *catch*es us, we're *done*.",
-        "ar": "لو صادنا، رحنا فيها.",
-        "cue": "جيري خايف من صاحب المحل.",
-        "tip": "في المشهد يكمّلها: ما عاد ناخذ شوربة أبد.",
-        "start": 14.32,
-        "end": 15.31
+        "en": "Who said *an*ything about a *dis*count?",
+        "ar": "ومن جاب طاري الخصم؟",
+        "cue": "دوين يسوي نفسه ما يدري.",
+        "tip": "ممتازة إذا أحد افترض شي ما قلته.",
+        "start": 132.6,
+        "end": 134.36
       },
       {
-        "en": "Just for*get* it. Let it *go*.",
-        "ar": "انسها، خلها تمشي.",
-        "cue": "جورج ناقصه خبز، وجيري يترجاه يسكت.",
-        "tip": "forget it تصير fer-geh-dit.",
-        "start": 42.56,
-        "end": 43.78
+        "en": "How *quick*ly we for*get*.",
+        "ar": "ما شاء الله، ما أسرع ما ننسى.",
+        "cue": "كريمر يذكّره بطريقة ساخرة.",
+        "tip": "قلها ببطء. السخرية في البطء.",
+        "start": 135.2,
+        "end": 136.98
       },
       {
-        "en": "I think you for*got* my *bread*.",
-        "ar": "أظنك نسيت خبزي.",
-        "cue": "جورج ما قدر يسكت.",
-        "tip": "I think تلطّف الطلب، بس ما نفعته.",
-        "start": 48.08,
-        "end": 49.57
+        "en": "You *owe* me, buddy.",
+        "ar": "لي عليك جميل يا صاحبي.",
+        "cue": "كريمر يدخل في الموضوع.",
+        "tip": "اضغط على owe، و buddy تنزل.",
+        "start": 137.96,
+        "end": 139.23
       },
       {
-        "en": "*Ev*eryone in front of me got *free* bread.",
-        "ar": "كل اللي قدامي أخذوا خبز مجاني.",
-        "cue": "قال له بفلوس، وجورج يجادل.",
-        "tip": "front of me تصير frun-tuh-mee.",
-        "start": 52.48,
-        "end": 54.31
+        "en": "Just put that thing a*way*.",
+        "ar": "بس شيل هالشي من قدامي.",
+        "cue": "دوين استسلم وما يبي يشوف الحلا.",
+        "tip": "put that thing away: ال t في put ما تنسمع.",
+        "start": 174.04,
+        "end": 175.4
       }
     ]
   },
@@ -724,6 +672,58 @@ export const lessons = [
         "tip": "gotta تصير gah-duh.",
         "start": 104.88,
         "end": 106.71
+      }
+    ]
+  },
+  {
+    "id": "suitback",
+    "videoId": "dQQnhq3tf1I",
+    "title": "أبي بدلتي ترجع",
+    "episode": "The Soup",
+    "frame": 0,
+    "start": 207,
+    "end": 291,
+    "before": "بانيا يلقى جيري مرة ثانية في القهوة، وللحين يقول إن له عزيمة.",
+    "phrases": [
+      {
+        "en": "Can I *squeeze* in?",
+        "ar": "توسّعون لي شوي؟",
+        "cue": "بانيا يبي يجلس معهم غصب.",
+        "tip": "squeeze in لأي مكان ضيق، حتى المواعيد.",
+        "start": 222.48,
+        "end": 224.38
+      },
+      {
+        "en": "I *tried* to *do* that.",
+        "ar": "حاولت أسوي كذا.",
+        "cue": "بانيا يبي مطعم فخم. جيري سبق وعزمه.",
+        "tip": "tried to تصير try-tuh.",
+        "start": 262.6,
+        "end": 264.08
+      },
+      {
+        "en": "This com*pletes* the trans*ac*tion.",
+        "ar": "وكذا خلصت الصفقة.",
+        "cue": "جيري يعلن إن الدين انتهى.",
+        "tip": "رسمية عن قصد، وهذا اللي يضحك. قلها بجدية.",
+        "start": 267.04,
+        "end": 269.61
+      },
+      {
+        "en": "I've been doing some *think*ing.",
+        "ar": "قعدت أفكر بالموضوع.",
+        "cue": "بانيا يمهّد لطلب ثقيل.",
+        "tip": "تنقال قبل أي خبر مو حلو.",
+        "start": 276.04,
+        "end": 277.29
+      },
+      {
+        "en": "I gave it a*way*.",
+        "ar": "عطيتها أحد.",
+        "cue": "بانيا يبي بدلته، وجيري ما عادت عنده.",
+        "tip": "gave it away تلتصق: gay-vi-duh-way.",
+        "start": 280.24,
+        "end": 281.24
       }
     ]
   }

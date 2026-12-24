@@ -83,6 +83,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
       if (on && t >= j.from - 1.5 && t < j.to) j.seen = true
       const stuck = Date.now() - j.at > 6000 * j.tries && ![2, 5].includes(p.getPlayerState())
       if (!j.seen && stuck && j.tries < 3) return retry(j)
+      if (!j.seen && stuck) setTap('slow')
       if (j.seen && (t >= j.to - 0.04 || p.getPlayerState() === 0)) {
         job.current = null
         p.pauseVideo()
@@ -132,7 +133,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
   return (
     <div className="screen">
       <div className="screen-box" ref={box} />
-      {tap && error === null && <p className="tap" role="status">اضغط زر التشغيل على الفيديو نفسه</p>}
+      {tap && error === null && <p className="tap" role="status">{tap === 'slow' ? 'يوتيوب معلّق. اضغط على الفيديو، أو ارجع وافتح المشهد من جديد.' : 'اضغط زر التشغيل على الفيديو نفسه'}</p>}
       {error !== null && (
         <p className="screen-error" role="alert">
           {error === 'net' ? 'يوتيوب ما فتح. تأكد من النت وحدّث الصفحة.' : 'هذا المقطع ما يشتغل برا يوتيوب. ارجع واختر مشهد ثاني.'}
