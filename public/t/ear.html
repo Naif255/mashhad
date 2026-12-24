@@ -1,0 +1,9 @@
+<!doctype html><pre id="o">start</pre><script type="module">
+const o=document.getElementById('o');const w=new Worker('/ear.js',{type:'module'});let n=0;const wait={};
+w.onmessage=e=>{if(e.data.progress){o.dataset.p=e.data.progress;return}wait[e.data.id]?.(e.data)};w.onerror=e=>o.textContent+='\nworker '+e.message
+const ask=m=>new Promise(r=>{wait[++n]=r;w.postMessage({...m,id:n})});
+const t0=performance.now();const r=await ask({load:1});o.textContent=JSON.stringify(r)+' load '+Math.round(performance.now()-t0)
+const c=new AudioContext({sampleRate:16000});
+for(const [f,text,truth] of await (await fetch('/t/m.json')).json()){const b=await c.decodeAudioData(await (await fetch(`/t/${f}.wav`)).arrayBuffer());const r=await ask({pcm:b.getChannelData(0),text});r.slips=r.slips?.sort((a,b)=>b.d-a.d).slice(0,4).map(s=>`${s.word}>${s.as} ${s.d}`);o.textContent+='\n'+JSON.stringify([f,truth,r])}
+o.textContent+='\nDONE'
+</script>
