@@ -79,9 +79,13 @@
     const pcm = turnSam
     turnSam = []
     await until(() => state() === 'listen')
+    if (lastTool?.name === 'play_until') {
+      N.send(JSON.stringify({ realtimeInput: { text: `(The scene froze right before line ${lastTool.args.line}. Act that line now, only that line.)` } }))
+      lastTool = null
+      return
+    }
     N.send(JSON.stringify({ realtimeInput: { activityStart: {} } }))
-    if (lastTool?.name === 'play_until') N.send(JSON.stringify({ realtimeInput: { text: `(The scene froze right before line ${lastTool.args.line}. Act that line now, only that line.)` } }))
-    else {
+    {
       for (const p of pcm) {
         const o = new Int16Array(Math.floor((p.length * 2) / 3))
         for (let i = 0; i < o.length; i++) o[i] = p[Math.floor(i * 1.5)]
@@ -132,4 +136,5 @@
     if (String(u).includes('/api/token') && JSON.parse(o.body).kind === 'live' && !info) (info = JSON.parse(o.body)), naif()
     return r
   }
+  setInterval(() => (localStorage.__log = JSON.stringify(L)), 400)
 })()

@@ -187,6 +187,7 @@ export function makeCoach(brief) {
     if (closed || !session) throw new Error('network')
     return new Promise((ok, no) => {
       job = { ok, no, onText, text: '', timer: setTimeout(() => ((stale = true), end('no', new Error('network'))), 20000) }
+      if (!pcm.length) return session.sendRealtimeInput({ text: label })
       session.sendRealtimeInput({ activityStart: {} })
       session.sendRealtimeInput({ text: label })
       for (let i = 0; i < pcm.length; i += 1600)
