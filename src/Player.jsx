@@ -1,5 +1,4 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { set, videoIdOf } from './store.js'
 
 let ready
 const loadApi = () =>
@@ -15,129 +14,107 @@ const loadApi = () =>
     document.head.append(s)
   }))
 
-export default function Player({ lesson, ref }) {
+export default function Player({ first, cc, onTime, onReady, ref }) {
   const box = useRef(null)
   const yt = useRef(null)
-  const watch = useRef(null)
-  const cancel = useRef(() => {})
-  const whenReady = useRef(null)
-  const [tap, setTap] = useState(false)
+  const video = useRef(first.videoId)
+  const job = useRef(null)
+  const tick = useRef(onTime)
   const [error, setError] = useState(null)
-  const [link, setLink] = useState('')
+  const [tap, setTap] = useState(false)
+  tick.current = onTime
 
   useEffect(() => {
     let dead = false
-    let player
-    let markReady
-    whenReady.current = new Promise((r) => (markReady = r))
-    setError(null)
     const slot = document.createElement('div')
     box.current.replaceChildren(slot)
     loadApi()
       .then((YT) => {
         if (dead) return
-        player = new YT.Player(slot, {
-          videoId: lesson.videoId,
+        const p = new YT.Player(slot, {
+          videoId: first.videoId,
           width: '100%',
           height: '100%',
-          playerVars: { playsinline: 1, rel: 0, start: Math.floor(lesson.start), origin: location.origin },
+          playerVars: { playsinline: 1, rel: 0, start: Math.floor(first.start), cc_lang_pref: 'en', origin: location.origin },
           events: {
             onReady: () => {
               if (dead) return
-              yt.current = player
-              markReady()
+              yt.current = p
+              onReady?.()
             },
-            onError: (e) => {
-              if (dead) return
-              yt.current = null
-              markReady()
-              cancel.current()
-              setError(e.data)
-            },
+            onStateChange: (e) => e.data === 1 && setTap(false),
+            onError: (e) => !dead && setError(e.data),
           },
         })
       })
-      .catch(() => {
-        markReady()
-        if (!dead) setError('net')
-      })
+      .catch(() => !dead && setError('net'))
+
+    const loop = setInterval(() => {
+      const p = yt.current
+      if (!p?.getCurrentTime) return
+      const t = p.getCurrentTime()
+      const on = p.getPlayerState() === 1
+      const j = job.current
+      if (on) tick.current?.(t)
+      if (!j) return
+      if (on && t >= j.from - 1.5 && t < j.to) j.seen = true
+      if (j.seen && (t >= j.to - 0.04 || p.getPlayerState() === 0)) {
+        job.current = null
+        p.pauseVideo()
+        j.done(true)
+      }
+    }, 40)
     return () => {
       dead = true
-      cancel.current()
+      clearInterval(loop)
+      job.current?.done(false)
+      yt.current?.destroy?.()
       yt.current = null
-      player?.destroy?.()
     }
-  }, [lesson.videoId])
+  }, [])
+
+  useEffect(() => {
+    try {
+      cc ? yt.current?.loadModule?.('captions') : yt.current?.unloadModule?.('captions')
+    } catch {}
+  }, [cc])
 
   useImperativeHandle(ref, () => ({
-    async play(from, to, rate = 1) {
-      cancel.current()
-      let dropped = false
-      cancel.current = () => (dropped = true)
-      if (!yt.current) await whenReady.current
+    play({ id = video.current, from, to, rate = 1 }) {
+      job.current?.done(false)
+      job.current = null
       const p = yt.current
-      if (dropped || !p) return false
+      if (!p) return Promise.resolve(false)
+      const start = Math.max(0, from)
+      if (id !== video.current) {
+        video.current = id
+        p.loadVideoById({ videoId: id, startSeconds: start })
+      } else {
+        p.seekTo(start, true)
+        p.playVideo()
+      }
       p.setPlaybackRate(rate)
-      p.seekTo(Math.max(0, from), true)
-      p.playVideo()
+      const hint = setTimeout(() => job.current && !job.current.seen && setTap(true), 2500)
       return new Promise((resolve) => {
-        const hint = setTimeout(() => setTap(true), 3000)
-        const done = (ok) => {
-          clearInterval(watch.current)
-          clearTimeout(hint)
-          setTap(false)
-          cancel.current = () => {}
-          resolve(ok)
-        }
-        cancel.current = () => done(false)
-        let seen = false
-        watch.current = setInterval(() => {
-          const t = p.getCurrentTime()
-          const playing = p.getPlayerState() === 1
-          if (playing) {
-            clearTimeout(hint)
-            setTap(false)
-          }
-          if (playing && t >= from - 2 && t < to) seen = true
-          if (seen && (t >= to || p.getPlayerState() === 0)) {
-            p.pauseVideo()
-            done(true)
-          }
-        }, 60)
+        const j = { from: start, to, seen: false, done: (ok) => (clearTimeout(hint), setTap(false), resolve(ok)) }
+        job.current = j
       })
     },
     pause() {
-      cancel.current()
-      yt.current?.pauseVideo()
+      job.current?.done(false)
+      job.current = null
+      yt.current?.pauseVideo?.()
     },
-    now: () => yt.current?.getCurrentTime() ?? 0,
   }))
 
-  const id = videoIdOf(link)
   return (
     <div className="screen">
-      {tap && error === null && <p className="tap" role="status">اضغط زر التشغيل على الفيديو نفسه، أول مرة بس.</p>}
       <div className="screen-box" ref={box} />
+      {tap && error === null && <p className="tap" role="status">اضغط زر التشغيل على الفيديو نفسه</p>}
       {error !== null && (
-        <div className="screen-error" role="alert">
-          <p>
-            {error === 'net'
-              ? 'يوتيوب ما فتح. تأكد من النت وحدّث الصفحة.'
-              : 'المقطع ما يشتغل هنا، يا محذوف يا ممنوع في بلدك أو برا يوتيوب.'}
-          </p>
-          {error !== 'net' && (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (id) set((s) => ({ swap: { ...s.swap, [lesson.id]: id } }))
-              }}
-            >
-              <label htmlFor="swap">الصق رابط نسخة ثانية من نفس المشهد</label>
-              <input id="swap" dir="ltr" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} />
-              <button className="btn" disabled={!id}>بدّل المقطع</button>
-            </form>
-          )}
-        </div>
+        <p className="screen-error" role="alert">
+          {error === 'net' ? 'يوتيوب ما فتح. تأكد من النت وحدّث الصفحة.' : 'هذا المقطع ما يشتغل برا يوتيوب. ارجع واختر مشهد ثاني.'}
+        </p>
       )}
     </div>
   )

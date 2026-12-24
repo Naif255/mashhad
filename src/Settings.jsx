@@ -26,10 +26,10 @@ export default function Settings({ status, onBack }) {
   }
 
   return (
-    <main className="page">
-      <header className="top">
+    <main className="page settings">
+      <header className="bar">
         <h1>الإعدادات</h1>
-        <button className="link" onClick={onBack}>رجوع</button>
+        <button onClick={onBack}>رجوع</button>
       </header>
       <section>
         <h2>الذكاء الاصطناعي</h2>
@@ -45,8 +45,8 @@ export default function Settings({ status, onBack }) {
             <button className="btn">احفظ</button>
           </div>
         </form>
-        {status.locked && !status.ok && s.pass && <p className="error">الرمز ما يطابق اللي في Vercel.</p>}
-        {status.locked === false && <p className="quiet">ما فيه رمز مضاف في Vercel، والذكاء الاصطناعي ما يشتغل بدونه.</p>}
+        {status.locked && !status.ok && s.pass && <p className="note">الرمز ما يطابق اللي في Vercel.</p>}
+        {status.locked === false && <p className="note">ما فيه رمز مضاف في Vercel، والذكاء الاصطناعي ما يشتغل بدونه.</p>}
         <dl>
           <div><dt>المحادثة وإضافة المقاطع (Gemini)</dt><dd>{state(status.ok && status.gemini)}</dd></div>
           <div><dt>درجات النطق (Azure)</dt><dd>{state(status.ok && status.azure)}</dd></div>
@@ -57,12 +57,12 @@ export default function Settings({ status, onBack }) {
         <p>محفوظ على هالجهاز بس. خذ نسخة قبل ما تغيّر جوالك أو تمسح بيانات المتصفح.</p>
         <div className="row">
           <button className="btn" onClick={save}>نزّل نسخة</button>
-          <label className="btn ghost">
+          <label className="btn line">
             رجّع نسخة
             <input type="file" accept="application/json" hidden onChange={(e) => e.target.files[0] && load(e.target.files[0])} />
           </label>
         </div>
-        {note && <p className="quiet" role="status">{note}</p>}
+        {note && <p className="note" role="status">{note}</p>}
       </section>
     </main>
   )

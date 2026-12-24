@@ -1,5 +1,5 @@
 import { call } from './api.js'
-import { audioCtx, openMic, toBase64 } from './audio.js'
+import { audioCtx, closeMic, openMic, toBase64 } from './audio.js'
 
 function speaker(ctx) {
   let at = 0
@@ -69,7 +69,7 @@ export async function startCall({ scene, phrases, old, onTurns, onEnd }) {
     out.clear()
     node?.disconnect()
     mic?.disconnect()
-    stream.getTracks().forEach((t) => t.stop())
+    closeMic(stream)
     try {
       session?.close()
     } catch {}
