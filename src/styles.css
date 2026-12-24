@@ -70,21 +70,24 @@ form.act { padding: 0; }
 .settings .note { background: #eee; }
 .pop { display: grid; gap: 10px; animation: pop 0.18s ease-out; }
 @keyframes pop { from { transform: scale(0.92); } }
-.act footer { position: sticky; bottom: 0; margin: auto -20px 0; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 10px; background: var(--c); }
+.act footer { box-shadow: 0 -14px 14px -4px var(--c); position: sticky; bottom: 0; margin: auto -20px 0; padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 10px; background: var(--c); }
 .lines { display: grid; gap: 14px; }
 .lines button { width: 100%; display: grid; gap: 2px; }
 .dots { display: flex; gap: 5px; }
 .dots i { flex: 1; height: 5px; background: rgb(0 0 0 / 0.18); }
 .dots .past { background: rgb(0 0 0 / 0.5); }
 .dots .now { background: var(--ink); }
-.trio { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: start; }
-.trio > .btn { margin-top: 18px; }
+.quad { display: grid; grid-template-columns: 1fr 1fr auto 1fr; gap: 6px 8px; align-items: center; }
+.quad .btn { padding: 8px 4px; min-height: 52px; font-size: 1rem; }
+.quad .mic { display: contents; }
+.quad .mic button { grid-column: 3; grid-row: 1; }
+.quad .mic p { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+.quad > .btn:last-child { grid-column: 4; }
 .mic { display: grid; justify-items: center; gap: 6px; text-align: center; font-weight: 600; }
 .mic p:empty { display: none; }
 .bare button { width: 72px; height: 72px; }
 .bare i { width: 48px; height: 48px; }
 .bare .on i { width: 28px; height: 28px; }
-.trio:has(.bare) > .btn { margin-top: 11px; }
 .mic p { font-size: 0.9375rem; line-height: 1.4; max-width: 18rem; }
 .mic button { --level: 0; width: 86px; height: 86px; border-radius: 50%; border: 5px solid var(--ink); background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 calc(var(--level) * 26px) rgb(224 40 26 / 0.35); }
 .mic i { width: 58px; height: 58px; border-radius: 50%; background: var(--red); transition: 0.15s; }

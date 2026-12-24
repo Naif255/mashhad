@@ -169,17 +169,15 @@ function Copy({ list, player, ai, onNext }) {
       {verdict && (
         <p className="note"><b>{verdict.close ? 'قريب. ' : verdict.close === false ? 'لسه. ' : ''}</b>{verdict.tip || (verdict.weak?.length > 0 && <>اشتغل على: <bdi lang="en">{verdict.weak.join(', ')}</bdi></>)}</p>
       )}
+      {mine && <button className="btn line" disabled={busy} onClick={() => both(mine)}>قارن صوتك بصوته</button>}
       <Info p={p} />
       <Shift item={item} player={player} />
       <footer>
-        <div className="trio">
+        <div className="quad">
           <button className="btn line" onClick={() => player.current.play(clip(item))}>اسمعه</button>
-          <Mic bare={!busy} max={8} onStart={() => player.current.pause()} onDone={done} disabled={busy} label={busy ? 'اسمعه، ثم اسمعك' : mine ? 'مرة ثانية' : 'قلها مثله'} />
           <button className="btn line" onClick={() => player.current.play(clip(item, 0.75))}>أبطأ</button>
-        </div>
-        <div className="row">
-          {mine && <button className="btn line" disabled={busy} onClick={() => both(mine)}>قارن</button>}
-          <button className="btn" onClick={() => (i + 1 < list.length ? setI(i + 1) : onNext())}>{i + 1 < list.length ? 'اللي بعدها' : 'خذ دورك'}</button>
+          <Mic bare={!busy} max={8} onStart={() => player.current.pause()} onDone={done} disabled={busy} label={busy ? 'اسمعه، ثم اسمعك' : mine ? 'مرة ثانية' : 'قلها مثله'} />
+          <button className="btn" onClick={() => (i + 1 < list.length ? setI(i + 1) : onNext())}>{i + 1 < list.length ? 'التالي' : 'خذ دورك'}</button>
         </div>
       </footer>
     </>

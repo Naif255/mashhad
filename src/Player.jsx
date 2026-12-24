@@ -36,7 +36,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
     try {
       if (!showCc.current) return p?.unloadModule?.('captions')
       p?.loadModule?.('captions')
-      p?.setOption?.('captions', 'fontSize', 3)
+      p?.setOption?.('captions', 'fontSize', 4)
     } catch {}
   }
 
@@ -65,7 +65,7 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
             },
             onApiChange: () => {
               try {
-                showCc.current && p.setOption('captions', 'fontSize', 3)
+                showCc.current && p.setOption('captions', 'fontSize', 4)
               } catch {}
             },
             onError: (e) => {
