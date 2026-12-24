@@ -6,6 +6,5 @@ export default function handler(req, res) {
     locked: !!process.env.APP_PASSCODE,
     ok: passOk(req),
     gemini: has.gemini(),
-    azure: has.azure(),
   })
 }

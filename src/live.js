@@ -1,5 +1,6 @@
 import { call } from './api.js'
-import { audioCtx, closeMic, listen, openMic, toBase64, toPcm, toWav } from './audio.js'
+import { check as listenBack, facts, warm as warmEar } from './ear.js'
+import { audioCtx, closeMic, listen, openMic, toBase64, toPcm } from './audio.js'
 
 function speaker(ctx) {
   let at = 0
@@ -220,7 +221,7 @@ export function makeCoach(brief) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-export function startLive({ brief, lineOf, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
+export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, onSay, onHeard, onBoard, onLevel, onFinish, onFail }) {
   const ctx = audioCtx()
   const out = speaker(ctx)
   const log = []
@@ -330,12 +331,11 @@ export function startLive({ brief, lineOf, play, stopClip, onState, onSay, onHea
   const verdict = (text, r) => {
     const key = text.toLowerCase().replace(/[^a-z]/g, '')
     if (r.silent) return 'Nothing was recorded. Tell him to say it a bit louder and call have_him_say with the same sentence.'
-    if (r.close) return `He said: "${r.heard}". That sounded natural. Say so in two or three words and go straight to the next thing.`
+    if (r.close) return 'Measured clean: every sound was there and it ran together at natural speed. Say so in two or three words, no praise words, and go straight to the next thing.'
     const n = (tries.get(key) || 0) + 1
     tries.set(key, n)
-    const what = r.problems?.length ? r.problems.map((p) => `"${p.word}": ${p.did}, should sound like "${p.right}"`).join('; ') : `weak words: ${(r.weak || []).join(', ')}`
     const next = n < 3 ? `Then call have_him_say with "${text}" so he does it again.` : 'He has had enough tries. Say the right version once and move on.'
-    return `He said: "${r.heard}". NOT natural yet. ${what}. Do not praise him. Tell him in one Saudi Arabic sentence: ${r.tip || ''} Say the line yourself with that fixed. ${next}`
+    return `Not there yet. Measured from the recording: ${facts(r)}. Tell him this in casual Saudi Arabic, in one sentence: ${r.tip} Then say the line yourself with that fixed. ${next}`
   }
   const record = (name, args) => {
     const text = name === 'act_line' ? lineOf(args.line) : String(args.english || '')
@@ -353,17 +353,15 @@ export function startLive({ brief, lineOf, play, stopClip, onState, onSay, onHea
       if (paused || skipped || closed) return
       if (!take) return verdict(text, { silent: true })
       keep('Naif', `(said the line "${text}")`)
-      const check = toWav(take)
-        .then((audio) => call('assess', { audio, text }))
-        .catch(() => null)
+      const check = listenBack(take, text, name === 'act_line' && secondsOf(args.line)).catch(() => null)
       if (name === 'act_line') {
         phase = 'video'
         await play('play_line', args)
       }
       phase = 'check'
-      const r = await Promise.race([check, sleep(12000)])
+      const r = await Promise.race([check, sleep(6000)])
       if (!r) return 'The recording could not be checked. Carry on without judging it.'
-      onBoard({ kind: name === 'act_line' ? 'line' : 'card', line: args.line, en: text, ar: args.arabic, close: r.close, tip: r.silent ? '' : r.tip })
+      onBoard({ kind: name === 'act_line' ? 'line' : 'card', line: args.line, en: text, ar: args.arabic, close: r.close, tip: r.tip, took: r.took, actor: r.actor })
       return verdict(text, r)
     })
   }
@@ -435,6 +433,7 @@ export function startLive({ brief, lineOf, play, stopClip, onState, onSay, onHea
     session?.sendRealtimeInput({ text: back ? '(You are back. Carry on.)' : '(The scene just ended. Come in now.)' })
   }
 
+  warmEar().catch(() => {})
   const ready = Promise.all([ctx.audioWorklet.addModule('/pcm.js'), link(false)])
   ready.catch(() => {})
   return {

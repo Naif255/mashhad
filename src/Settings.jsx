@@ -49,7 +49,6 @@ export default function Settings({ status, onBack }) {
         {status.locked === false && <p className="note">ما فيه رمز مضاف في Vercel، والذكاء الاصطناعي ما يشتغل بدونه.</p>}
         <dl>
           <div><dt>المحادثة وإضافة المقاطع (Gemini)</dt><dd>{state(status.ok && status.gemini)}</dd></div>
-          <div><dt>درجات النطق (Azure)</dt><dd>{state(status.ok && status.azure)}</dd></div>
         </dl>
       </section>
       <section>

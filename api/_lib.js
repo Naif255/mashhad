@@ -7,7 +7,6 @@ export const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-3.8-live'
 
 export const has = {
   gemini: () => !!process.env.GEMINI_API_KEY,
-  azure: () => !!(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION),
 }
 
 const digest = (s) => createHash('sha256').update(String(s)).digest()

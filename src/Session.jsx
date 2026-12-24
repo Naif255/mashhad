@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { call, explain } from './api.js'
 import { audioCtx, hush, join, play, toWav } from './audio.js'
+import { check, facts, warm } from './ear.js'
 import { linkWords } from './extra.js'
 import { makeCoach, startCall } from './live.js'
 import { finish, get, grade, note, plain, remember, saidIt, set, setTiming, useStore } from './store.js'
@@ -97,7 +98,7 @@ function useCoach(lesson, list, ai) {
   return {
     ...state,
     on: ai.gemini,
-    warm: () => ai.gemini && open().warm(),
+    warm: () => ai.gemini && (warm().catch(() => {}), open().warm()),
     hush: hushed,
     close: () => (close(), setState({ now: 'idle', text: '' })),
     async hear(take, label, backup) {
@@ -248,6 +249,7 @@ function Watch({ lesson, player, ready, time, cc, coach, onNext }) {
 }
 
 function Copy({ list, player, ai, coach, onNext }) {
+  useEffect(() => void (ai.gemini && warm().catch(() => {})), [])
   const [i, setI] = useState(0)
   const item = list[i]
   const p = item.phrase
@@ -270,14 +272,13 @@ function Copy({ list, player, ai, coach, onNext }) {
     if (id === run.current) await play(take)
     if (id === run.current) setBusy(false)
   }
-  const done = (take) => {
+  const done = async (take) => {
     run.current++
     setMine(take)
-    if (!ai.voice) return both(take)
-    coach.hear(take, `LINE: "${plain(p.en)}"`, async () => {
-      const r = await call('assess', { audio: await toWav(take), text: plain(p.en) })
-      return r.tip || (r.weak?.length ? `اشتغل على: ${r.weak.join(', ')}` : r.silent ? 'ما انسمع صوتك.' : 'واضحة.')
-    })
+    if (!ai.gemini) return both(take)
+    const id = run.current
+    const r = await check(take, plain(p.en), p.end - p.start).catch(() => null)
+    if (id === run.current) coach.hear(take, `LINE: "${plain(p.en)}" ${measured(r)}`, async () => r?.tip || (r ? 'واضحة وسريعة مثله.' : 'ما قدرت أفحصها. جرّب مرة ثانية.'))
   }
   const listen = (rate) => {
     hush()
@@ -339,6 +340,8 @@ function Shift({ item, player }) {
 }
 
 const mask = (en) => plain(en).replace(/[A-Za-z']+/g, (w) => w[0] + '_'.repeat(Math.max(0, w.length - 1)))
+
+const measured = (r) => (!r ? 'MEASURED: not available, do not judge his sounds.' : r.close ? 'MEASURED: clean.' : `MEASURED: ${facts(r)}. Tell him: ${r.tip}`)
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -656,7 +659,7 @@ function Call({ lesson, player, coach, onNext }) {
         {!talking && <p>{fix.why}</p>}
         <Coach coach={coach} />
         <footer>
-          <Mic key={step} max={14} quiet={1.5} label="قلها أنت الحين" onStart={() => coach.hush()} onDone={(take) => coach.hear(take, `LINE: "${fix.natural}"`)} />
+          <Mic key={step} max={14} quiet={1.5} label="قلها أنت الحين" onStart={() => coach.hush()} onDone={async (take) => coach.hear(take, `LINE: "${fix.natural}" ${measured(await check(take, fix.natural).catch(() => null))}`)} />
           <button className="btn" onClick={() => (coach.hush(), setStep(step + 1))}>{step + 1 < report.rewrites.length ? 'اللي بعدها' : 'خلصت'}</button>
         </footer>
       </>

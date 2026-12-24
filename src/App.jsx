@@ -14,7 +14,7 @@ export default function App() {
   useEffect(() => void call('status').then(setStatus, () => setStatus({})), [s.pass])
   useEffect(() => void window.scrollTo(0, 0), [view])
 
-  const ai = { gemini: !!(status.ok && status.gemini), voice: !!(status.ok && (status.gemini || status.azure)) }
+  const ai = { gemini: !!(status.ok && status.gemini) }
   const home = () => setView({ name: 'home' })
 
   if (view.name === 'lesson') {

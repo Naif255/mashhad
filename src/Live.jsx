@@ -69,6 +69,7 @@ export default function Live({ lesson, onSteps, onExit }) {
       },
       play,
       lineOf: (line) => plain(phrases[at(line)].en),
+      secondsOf: (line) => phrases[at(line)].end - phrases[at(line)].start,
       stopClip: () => player.current?.pause(),
       onState: (x) => setState((old) => (old === 'scene' && x === 'wait' ? old : x)),
       onSay: (t) => (setSaid(t), setHeard('')),
@@ -132,11 +133,11 @@ export default function Live({ lesson, onSteps, onExit }) {
               {state === 'scene' ? (
                 now && <div className="pop" key={now.key}><Caption en={now.en} /><p className="ar">{now.ar}</p></div>
               ) : board?.kind === 'line' ? (
-                <div className="pop" key={board.p.key}><Caption en={board.p.en} /><p className="ar">{board.p.ar}</p>{board.tip ? <Tip board={board} /> : board.p.say && <p className="ar say">{board.p.say}</p>}</div>
+                <div className="pop" key={board.p.key}><Caption en={board.p.en} /><p className="ar">{board.p.ar}</p>{'close' in board ? <Tip board={board} /> : board.p.say && <p className="ar say">{board.p.say}</p>}</div>
               ) : board?.kind === 'cue' ? (
                 <div className="pop" key={`${board.p.key}?`}><p className="cue">{board.p.cue}</p><p className="ar">{board.p.ar}</p></div>
               ) : board?.kind === 'card' ? (
-                <div className="pop" key={board.en}><p className="caption line" dir="ltr" lang="en"><span>{board.en}</span></p><p className="ar">{board.ar}</p>{board.tip && <Tip board={board} />}</div>
+                <div className="pop" key={board.en}><p className="caption line" dir="ltr" lang="en"><span>{board.en}</span></p><p className="ar">{board.ar}</p>{'close' in board && <Tip board={board} />}</div>
               ) : null}
             </div>
             {!['scene', 'video', 'say', 'check'].includes(state) && (said || heard) && (
@@ -173,6 +174,6 @@ export default function Live({ lesson, onSteps, onExit }) {
   )
 }
 
-const Tip = ({ board }) => <p className={`verdict ${board.close ? 'ok' : ''}`}><b>{board.close ? 'مضبوطة' : 'لسه'}</b> {board.tip}</p>
+const Tip = ({ board }) => <p className={`verdict ${board.close ? 'ok' : ''}`}><b>{board.close ? 'مضبوطة' : 'لسه'}</b> {board.tip || (board.actor && `أنت ${board.took} ث، وهو ${board.actor} ث`)}</p>
 
 const tail = (t) => t.trim().split(/(?<=[.?!؟])\s+/).slice(-2).join(' ')
