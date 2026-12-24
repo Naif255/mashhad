@@ -35,17 +35,13 @@ export function warm() {
 }
 
 const words = (t) => t.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean)
-const sound = (as, w) => {
-  const i = [...w].findIndex((c, k) => c !== as[k])
-  return as[i]?.toLowerCase()
-}
 const low = (t) => t.toLowerCase().replace(/\bi\b/g, 'I')
-const slip = ({ word, as, kind }) => {
+const slip = ({ word, as, kind, to }) => {
   const w = low(word)
   if (kind === 'full') return { word: w, did: `said "${low(as)}" in full`, tip: `قلت "${low(as)}" كاملة، والأمريكي يدمجها: "${w}".` }
   if (kind === 'p') return { word: w, did: 'the p came out as b', tip: `الـ p في "${w}" طلعت b. اقفل شفايفك وافتحها بنفخة هوا.` }
   if (kind === 'v') return { word: w, did: 'the v came out as f', tip: `الـ v في "${w}" طلعت f. نفس حركة الفم، بس خل صوتك يهتز معها.` }
-  if (kind === 'th') return { word: w, did: `the th came out as ${sound(as, word)}`, tip: `الـ th في "${w}" طلعت ${sound(as, word)}. خل طرف لسانك بين أسنانك.` }
+  if (kind === 'th') return { word: w, did: `the th came out as ${to.toLowerCase()}`, tip: `الـ th في "${w}" طلعت ${to.toLowerCase()}. خل طرف لسانك بين أسنانك.` }
   return { word: w, did: 'added a vowel before it', tip: `زدت حركة قبل "${w}". ابدأها بالـ s على طول.` }
 }
 
@@ -60,7 +56,7 @@ export async function check(buffer, text, actor) {
 
   const best = new Map()
   for (const s of r.slips) {
-    if (s.d < LIMIT[s.kind === 'th' ? `th:${s.as.includes('Z') && !s.word.includes('Z') ? 'Z' : sound(s.as, s.word) === 's' ? 'S' : 'T'}` : s.kind]) continue
+    if (s.d < LIMIT[s.kind === 'th' ? `th:${s.to}` : s.kind]) continue
     if (!best.has(s.i) || best.get(s.i).d < s.d) best.set(s.i, s)
   }
   const issues = [...best.values()].sort((a, b) => b.d - a.d).map(slip)

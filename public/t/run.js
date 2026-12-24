@@ -63,12 +63,24 @@
         return
       }
       const c = m.serverContent
-      c?.modelTurn?.parts?.forEach((p) => p.inlineData && queue.push(un(p.inlineData.data)))
+      c?.modelTurn?.parts?.forEach((p) => p.inlineData && (state() === 'say' ? stream(un(p.inlineData.data)) : queue.push(un(p.inlineData.data))))
       if (c?.outputTranscription) add('naif', c.outputTranscription.text)
       if (c?.turnComplete) speak()
     }
   }
   const until = (f) => new Promise((r) => { const i = setInterval(() => f() && (clearInterval(i), r()), 60) })
+  let edge = 0
+  const stream = (p) => {
+    ear()
+    const buf = ctx.createBuffer(1, p.length, 24000)
+    buf.getChannelData(0).set(Float32Array.from(p, (x) => x / 32768))
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    src.connect(dest)
+    edge = Math.max(edge, ctx.currentTime + 0.25)
+    src.start(edge)
+    edge += buf.duration
+  }
   async function speak() {
     const parts = queue
     queue = []

@@ -80,7 +80,7 @@ export async function listen({ max = 8, quiet = 1.2, onLevel }) {
       last = now
     }
     onLevel?.(Math.min(1, rms * 9))
-    if (now > max || (spoke > 0.25 && now - last > quiet) || (now > 8 && !spoke)) stop()
+    if (now > max || (spoke > 0.25 && now - last > quiet) || (now > 10 && !spoke)) stop()
   }, 50)
   return { stop, done }
 }

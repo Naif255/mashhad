@@ -85,7 +85,7 @@ function align(L, y) {
 const swaps = (w) => {
   const out = []
   const every = (re, to, kind) => {
-    for (const m of w.matchAll(re)) out.push([w.slice(0, m.index) + to + w.slice(m.index + m[0].length), kind])
+    for (const m of w.matchAll(re)) out.push([w.slice(0, m.index) + to + w.slice(m.index + m[0].length), kind, to])
   }
   if (FULL[w]) out.push([FULL[w], 'full'])
   every(/P(?!H)/g, 'B', 'p')
@@ -108,9 +108,9 @@ async function judge(pcm, text) {
   const heard = best.filter((x, i) => x && x !== best[i - 1]).map((x) => LETTER[x] || '').join('').replace(/\|/g, ' ').trim()
   const slips = []
   words.forEach((w, i) =>
-    swaps(w).forEach(([v, kind]) => {
+    swaps(w).forEach(([v, kind, to]) => {
       const d = score(L, ids([...words.slice(0, i), ...v.split(' '), ...words.slice(i + 1)])) - base
-      slips.push({ i, word: w, as: v, kind, d: +d.toFixed(1) })
+      slips.push({ i, word: w, as: v, kind, to, d: +d.toFixed(1) })
     }),
   )
   const { first, last } = align(L, ids(words))

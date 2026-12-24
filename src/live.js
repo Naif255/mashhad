@@ -334,7 +334,7 @@ export function startLive({ brief, lineOf, secondsOf, play, stopClip, onState, o
     if (r.close) return 'Measured clean: every sound was there and it ran together at natural speed. Say so in two or three words, no praise words, and go straight to the next thing.'
     const n = (tries.get(key) || 0) + 1
     tries.set(key, n)
-    const next = n < 3 ? `Then call have_him_say with "${text}" so he does it again.` : 'He has had enough tries. Say the right version once and move on.'
+    const next = n < 2 ? `Then call have_him_say with "${text}" so he does it again.` : 'He has had enough tries. Say the right version once and move on.'
     return `Not there yet. Measured from the recording: ${facts(r)}. Tell him this in casual Saudi Arabic, in one sentence: ${r.tip} Then say the line yourself with that fixed. ${next}`
   }
   const record = (name, args) => {
