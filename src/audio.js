@@ -139,13 +139,21 @@ export function play(buffer) {
   })
 }
 
-export async function toWav(buffer) {
+async function to16k(buffer) {
   const off = new OfflineAudioContext(1, Math.ceil(buffer.duration * 16000), 16000)
   const node = off.createBufferSource()
   node.buffer = buffer
   node.connect(off.destination)
   node.start()
-  const pcm = (await off.startRendering()).getChannelData(0)
+  return (await off.startRendering()).getChannelData(0)
+}
+
+export async function toPcm(buffer) {
+  return Int16Array.from(await to16k(buffer), (x) => Math.max(-1, Math.min(1, x)) * 32767)
+}
+
+export async function toWav(buffer) {
+  const pcm = await to16k(buffer)
   const v = new DataView(new ArrayBuffer(44 + pcm.length * 2))
   const text = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)))
   text(0, 'RIFF')

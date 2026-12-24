@@ -47,18 +47,32 @@ export function Mic({ onDone, onStart, auto, max, quiet, label, disabled, bare }
     }
   }, [])
 
+  const press = () => (state === 'on' ? session.current?.stop() : begin())
+  useEffect(() => {
+    const key = (e) => {
+      if (e.code !== 'Space' || e.repeat || disabled || state === 'open' || /INPUT|TEXTAREA/.test(e.target.tagName)) return
+      e.preventDefault()
+      document.activeElement?.blur()
+      audioCtx()
+      press()
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+
   return (
     <div className={`mic ${bare ? 'bare' : ''}`}>
       <button
         ref={ring}
         className={state}
         onPointerDown={audioCtx}
-        onClick={() => (state === 'on' ? session.current?.stop() : begin())}
+        onClick={press}
         disabled={disabled || state === 'open'}
         aria-label={state === 'on' ? 'وقّف التسجيل' : label}
       >
         <i />
       </button>
+      <kbd>أو اضغط زر المسافة</kbd>
       <p role="status">{bare && !note && state === 'idle' ? null : note || (state === 'on' ? 'أسمعك، تكلم' : state === 'open' ? 'لحظة…' : label)}</p>
     </div>
   )

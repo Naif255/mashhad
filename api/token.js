@@ -1,34 +1,59 @@
 import { gemini, guard, has, LIVE_MODEL } from './_lib.js'
 
-const prompt = ({ role, place, goal, phrases, old }) => `You are playing a real person in an everyday scene in an American city. Stay in character the whole time.
-Your role: ${role}
-Where: ${place}
-What the other person is trying to do: ${goal}
+const text = (x, n) => String(x || '').slice(0, n)
+const lines = (list, n = 8) => (Array.isArray(list) ? list : []).slice(0, n).map((x) => text(x, 240))
 
-The other person is Naif, an advanced Saudi speaker of English who sounds too formal. He is practising casual, idiomatic speech.
-Talk like a normal American: contractions, short turns, one or two sentences, one question at a time. Full native speed, with idioms, phrasal verbs, sarcasm and reductions. Do not simplify anything. Never lecture.
-Steer the scene so that each of these lines becomes the natural thing for HIM to say, one after another: ${phrases.map((p) => `"${p}"`).join(', ')}.${old.length ? `\nHe learned these in earlier lessons. Give him one natural chance for each if it fits: ${old.map((p) => `"${p}"`).join(', ')}.` : ''}
-Never say those lines yourself and never tell him to say them. If a chance passes, create another one with a new small problem.
-Push back a little so he has to react. Do not correct his English during the scene.
-If he goes silent or gets stuck, react like a real person would.
-You speak first. When all the lines have come up or after about five minutes, end the scene naturally with a goodbye.`
+const coach = ({ before, phrases, links, notes }) => `You are Naif's speaking coach, sitting next to him while he practises with a real sitcom scene. He is Saudi and his English is advanced: he can talk for an hour, but he sounds formal, his accent slips on some sounds, and he moves badly from one sentence to the next.
+
+You speak casual Saudi Arabic, Najdi dialect, never formal Arabic. English words stay in English, said in a clear, natural American accent.
+
+Scene, in Arabic: ${text(before, 500)}
+Lines he practises: ${lines(phrases).map((p, i) => `${i + 1}. "${p}"`).join(' ')}
+Story he retells: ${lines(links).join(' ')}
+${lines(notes).length ? `What you told him in earlier lessons: ${lines(notes).join(' | ')}. If he repeats one of these mistakes, say so.` : ''}
+
+Every turn starts with a short label, then his recording.
+LINE: he is imitating one line. Judge only what you actually hear: sounds, stress, linking, rhythm.
+If something is off, start with "لا" and name the one word or link that is off, say what he did, then say it right yourself, once slowly and once inside the line at full speed.
+If it is already natural, say so in three or four words and stop.
+SCENE: his takes of several lines, joined. Name the weakest one, say it the right way, and stop.
+STORY: he tells the whole scene in one go. Judge only how he moves from sentence to sentence: long gaps, sentences that stand alone, "and" every time, order. Quote the exact spot, then say those two sentences yourself, linked the way an American would.
+
+Rules: one correction per turn. At most three short sentences. Honest and direct, no flattery, no greeting, no questions, no "great job". If the recording is silent or unclear, just tell him to say it again closer to the mic. Never read the label aloud.`
+
+const friend = {
+  day: () => `You are Sam, an old American friend of Naif's, calling him in the evening. You start: ask what he got up to today, in a casual way.
+Be really curious about his actual day. Ask about the thing he just said, react, tease him a little, and tell a one-line story of your own now and then.
+When he gives you separate sentences that don't connect, get lost like a real friend would: "wait, so how did that happen?" or "so what, you just left?", so he has to link them.`,
+  twist: ({ before }) => `Invent a fresh everyday situation built on the same kind of trouble as this scene, but with new people and a new place. Scene, in Arabic: ${text(before, 500)}
+You play the other person in it, for example a neighbour, a cashier, a coworker or a friend. You start in the middle of the problem, and your first two sentences must make clear who you are and what you want from him.
+Push back. As soon as he is about to settle it, throw in one surprise he could not see coming, and make him deal with it.`,
+}
+
+const call = ({ mode, before, phrases }) => `${friend[mode === 'twist' ? 'twist' : 'day']({ before })}
+
+Naif is Saudi and his English is advanced but too formal. This is spoken practice for him.
+Talk like a normal American: contractions, short turns, one or two sentences, at most one question at a time, full native speed, idioms and phrasal verbs. Do not simplify. Never teach, never correct him, never mention practice.
+When it fits, set him up so one of these becomes the natural thing for him to say: ${lines(phrases).map((p) => `"${p}"`).join(', ')}. Never say them yourself and never tell him to say them.
+If he gets stuck, react like a real person. After about four minutes, wrap up naturally and say goodbye.`
 
 export default guard(async (req, res) => {
   if (!has.gemini()) return res.status(501).json({ error: 'nokey' })
-  const { scene, phrases, old, apiVersion } = req.body || {}
-  if (!scene?.role || !Array.isArray(phrases)) return res.status(400).json({ error: 'input' })
-  const version = apiVersion === 'v1alpha' ? 'v1alpha' : 'v1beta'
+  const body = req.body || {}
+  if (!Array.isArray(body.phrases)) return res.status(400).json({ error: 'input' })
+  const isCoach = body.kind === 'coach'
+  const version = body.apiVersion === 'v1alpha' ? 'v1alpha' : 'v1beta'
   const config = {
     responseModalities: ['AUDIO'],
-    systemInstruction: { parts: [{ text: prompt({ ...scene, phrases, old: Array.isArray(old) ? old.slice(0, 2) : [] }) }] },
-    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: scene.voice || 'Puck' } } },
-    inputAudioTranscription: {},
+    systemInstruction: { parts: [{ text: isCoach ? coach(body) : call(body) }] },
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: isCoach ? 'Charon' : 'Puck' } } },
     outputAudioTranscription: {},
+    ...(isCoach ? { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } : { inputAudioTranscription: {} }),
   }
   const token = await gemini(version).authTokens.create({
     config: {
       uses: 1,
-      expireTime: new Date(Date.now() + 15 * 60000).toISOString(),
+      expireTime: new Date(Date.now() + 20 * 60000).toISOString(),
       newSessionExpireTime: new Date(Date.now() + 2 * 60000).toISOString(),
       liveConnectConstraints: { model: LIVE_MODEL, config },
     },

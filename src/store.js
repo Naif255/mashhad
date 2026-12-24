@@ -5,7 +5,7 @@ import { extra } from './extra.js'
 const KEY = 'mashhad.v2'
 const GAPS = [1, 3, 7, 16, 35]
 const COLORS = ['#ffc42e', '#ff7a5c', '#4fd1a5', '#6bbcff', '#ff9ec7']
-const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, pass: '' }
+const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, notes: [], pass: '' }
 
 let state = load()
 const subs = new Set()
@@ -75,6 +75,8 @@ export const grade = (keys, missed) =>
     return { cards }
   })
 
+export const note = (t) => set((s) => ({ notes: [...s.notes, t.slice(0, 200)].slice(-8) }))
+
 export const setTiming = (key, t) => set((s) => ({ timing: { ...s.timing, [key]: t } }))
 
 export const finish = (id) =>
@@ -105,23 +107,6 @@ export function saidIt(phrase, text) {
     if (hit >= need) return true
   }
   return false
-}
-
-export function diff(typed, right) {
-  const a = norm(typed)
-  const b = norm(right)
-  const t = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0))
-  for (let i = a.length - 1; i >= 0; i--)
-    for (let j = b.length - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1])
-  const out = []
-  let i = 0
-  let j = 0
-  while (i < a.length || j < b.length) {
-    if (i < a.length && j < b.length && a[i] === b[j]) out.push([a[i++], '']), j++
-    else if (j < b.length && (i === a.length || t[i][j + 1] >= t[i + 1][j])) out.push([b[j++], 'add'])
-    else out.push([a[i++], 'cut'])
-  }
-  return out
 }
 
 export function plain(en) {
