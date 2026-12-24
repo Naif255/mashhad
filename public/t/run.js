@@ -29,7 +29,8 @@
   const un = (s) => new Int16Array(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
   const WS = window.WebSocket
   let N, busy = false, queue = [], turnSam = [], lastTool = null, info
-  let saying = null
+  let lastPcm = []
+  const sayLine = () => N?.send(JSON.stringify({ realtimeInput: { text: `(Say this now, the way you would, in your accent, nothing else: "${lastTool.name === 'act_line' ? info.phrases[lastTool.args.line - 1] : lastTool.args.english}")` } }))
   const state = () => document.querySelector('.orb')?.className.replace('orb ', '') || ''
   let prev = ''
   setInterval(() => {
@@ -38,7 +39,7 @@
     add('state', (prev = s))
     if (s === 'say' && N) {
       busy = true
-      N.send(JSON.stringify({ realtimeInput: { text: `(Say this now, the way you would, in your accent, nothing else: "${lastTool.name === 'act_line' ? info.phrases[lastTool.args.line - 1] : lastTool.args.english}")` } }))
+      sayLine()
     }
   }, 50)
 
@@ -48,10 +49,19 @@
     if (!t.token) return add('naif-token', JSON.stringify(t))
     const ws = new WS(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=${t.token}`)
     ws.onopen = () => ws.send(JSON.stringify({ setup: { model: `models/${t.model}` } }))
-    ws.onclose = (e) => (add('naif-close', `${e.code} ${e.reason}`), (N = null))
+    ws.onclose = (e) => {
+      add('naif-close', `${e.code} ${e.reason}`)
+      N = null
+      setTimeout(naif, 500)
+    }
     ws.onmessage = async (e) => {
       const m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text())
-      if (m.setupComplete) return add('naif-ready', ''), (N = ws)
+      if (m.setupComplete) {
+        add('naif-ready', '')
+        N = ws
+        if (busy && !queue.length) state() === 'say' ? sayLine() : ((busy = false), (turnSam = lastPcm), react())
+        return
+      }
       const c = m.serverContent
       c?.modelTurn?.parts?.forEach((p) => p.inlineData && queue.push(un(p.inlineData.data)))
       if (c?.outputTranscription) add('naif', c.outputTranscription.text)
@@ -84,6 +94,7 @@
     busy = true
     const pcm = turnSam
     turnSam = []
+    lastPcm = pcm
     await until(() => state() === 'listen')
     await new Promise((r) => setTimeout(r, 400))
     if (state() !== 'listen') return (busy = false)
