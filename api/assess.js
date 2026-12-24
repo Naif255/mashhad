@@ -45,12 +45,7 @@ async function azure(audio, text) {
   }
 }
 
-async function listen(audio, text) {
-  const out = await askJson(
-    [
-      { inlineData: { mimeType: 'audio/wav', data: audio } },
-      {
-        text: `You are a strict American accent coach with a phonetician's ear. A Saudi man with fluent English is trying to say this line exactly the way an American actor says it: "${text}"
+export const accent = (text) => `You are a strict American accent coach with a phonetician's ear. A Saudi man with fluent English is trying to say this line exactly the way an American actor says it: "${text}"
 First write down what you actually hear, sound by sound. Do not let the expected line fill in sounds he did not make.
 
 silent: true if there is no intelligible speech.
@@ -60,10 +55,19 @@ problems: up to 2, the most noticeable first. Empty if there are none.
   did: what he did with it, a few English words. Look for: th said as z, s, t or d; p said as b; v said as f; a rolled r; an extra vowel inside a cluster; a full form where the line has a contraction, such as "I am" for "I'm"; words separated that should run together; every word stressed the same; the wrong word stressed; flat or questioning melody.
   right: the chunk respelled the way it should sound, such as "THINK-yuh" or "drah-pi-doff".
 close: true only if an American would hear nothing odd beyond a light accent and it moves at a natural speed. Any problem that changes a sound, drops a contraction or breaks the line apart makes it false.
-tip: one short sentence in Saudi Arabic dialect that tells him exactly what to do with his mouth, voice or timing to fix the first problem. Keep English words in English. If close is true, one short phrase on what made it sound natural. No flattery.`,
+tip: one short sentence in Saudi Arabic dialect that tells him exactly what to do with his mouth, voice or timing to fix the first problem. Keep English words in English. If close is true, one short phrase on what made it sound natural. No flattery.`
+
+export const shape = obj({ silent: bool, heard: str, problems: arr(obj({ word: str, did: str, right: str })), close: bool, tip: str })
+
+async function listen(audio, text) {
+  const out = await askJson(
+    [
+      { inlineData: { mimeType: 'audio/wav', data: audio } },
+      {
+        text: accent(text),
       },
     ],
-    obj({ silent: bool, heard: str, problems: arr(obj({ word: str, did: str, right: str })), close: bool, tip: str }),
+    shape,
     'LOW',
   )
   return { source: 'gemini', ...out, weak: out.problems.map((p) => p.word) }
