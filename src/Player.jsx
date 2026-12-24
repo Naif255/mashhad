@@ -19,12 +19,18 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
   const yt = useRef(null)
   const video = useRef(first.videoId)
   const job = useRef(null)
+  const started = useRef(false)
   const tick = useRef(onTime)
   const [error, setError] = useState(null)
   const [tap, setTap] = useState(false)
   const showCc = useRef(cc)
   tick.current = onTime
   showCc.current = cc
+  const retry = (j) => {
+    j.tries++
+    j.at = Date.now()
+    yt.current?.loadVideoById({ videoId: video.current, startSeconds: j.from })
+  }
   const captions = () => {
     try {
       showCc.current ? yt.current?.loadModule?.('captions') : yt.current?.unloadModule?.('captions')
@@ -54,7 +60,13 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
               setTap(false)
               captions()
             },
-            onError: (e) => !dead && setError(e.data),
+            onError: (e) => {
+              if (dead) return
+              const j = job.current
+              if (![100, 101, 150].includes(e.data) && j && j.tries < 3) return void setTimeout(() => job.current === j && retry(j), 800)
+              setError(e.data)
+              j?.done(false)
+            },
           },
         })
       })
@@ -69,6 +81,8 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
       if (on) tick.current?.(t)
       if (!j) return
       if (on && t >= j.from - 1.5 && t < j.to) j.seen = true
+      const stuck = Date.now() - j.at > 6000 * j.tries && ![2, 5].includes(p.getPlayerState())
+      if (!j.seen && stuck && j.tries < 3) return retry(j)
       if (j.seen && (t >= j.to - 0.04 || p.getPlayerState() === 0)) {
         job.current = null
         p.pauseVideo()
@@ -93,7 +107,8 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
       const p = yt.current
       if (!p) return Promise.resolve(false)
       const start = Math.max(0, from)
-      if (id !== video.current) {
+      if (id !== video.current || !started.current) {
+        started.current = true
         video.current = id
         p.loadVideoById({ videoId: id, startSeconds: start })
       } else {
@@ -101,9 +116,9 @@ export default function Player({ first, cc, onTime, onReady, ref }) {
         p.playVideo()
       }
       p.setPlaybackRate(rate)
-      const hint = setTimeout(() => job.current && !job.current.seen && setTap(true), 2500)
+      const hint = setTimeout(() => job.current && !job.current.seen && p.getPlayerState() !== 3 && setTap(true), 3500)
       return new Promise((resolve) => {
-        const j = { from: start, to, seen: false, done: (ok) => (clearTimeout(hint), setTap(false), resolve(ok)) }
+        const j = { from: start, to, seen: false, tries: 1, at: Date.now(), done: (ok) => (clearTimeout(hint), setTap(false), resolve(ok)) }
         job.current = j
       })
     },
