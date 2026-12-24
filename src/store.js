@@ -1,11 +1,11 @@
 import { useSyncExternalStore } from 'react'
 import { lessons as builtin } from './lessons.js'
-import { extra } from './extra.js'
+import { apart, extra } from './extra.js'
 
 const KEY = 'mashhad.v2'
 const GAPS = [1, 3, 7, 16, 35]
 const COLORS = ['#ffc42e', '#ff7a5c', '#4fd1a5', '#6bbcff', '#ff9ec7']
-const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, notes: [], pass: '' }
+const empty = { cards: {}, done: {}, timing: {}, custom: [], days: {}, cc: true, notes: [], talks: [], linked: false, pass: '' }
 
 let state = load()
 const subs = new Set()
@@ -39,7 +39,7 @@ export const allLessons = (s = state) =>
   [...builtin, ...s.custom].map((l, n) => ({
     ...l,
     color: COLORS[n % COLORS.length],
-    links: l.links || extra[l.id]?.links || [],
+    links: (l.links || extra[l.id]?.links || []).map((x, i) => ({ ...x, apart: x.a ? [x.a, x.b] : apart[l.id]?.[i] })),
     phrases: l.phrases.map((p, i) => ({
       ...p,
       say: p.say || extra[l.id]?.say[i],
@@ -76,6 +76,8 @@ export const grade = (keys, missed) =>
   })
 
 export const note = (t) => set((s) => ({ notes: [...s.notes, t.slice(0, 200)].slice(-8) }))
+
+export const remember = (t) => set((s) => ({ talks: [...s.talks, `${dayKey()}: ${t.slice(0, 240)}`].slice(-5) }))
 
 export const setTiming = (key, t) => set((s) => ({ timing: { ...s.timing, [key]: t } }))
 

@@ -199,7 +199,7 @@ export function makeCoach(brief) {
     hush,
     async hear(take, label, onText) {
       hush()
-      const pcm = await toPcm(take)
+      const pcm = take ? await toPcm(take) : new Int16Array(0)
       try {
         return await send(pcm, label, onText)
       } catch (e) {

@@ -155,3 +155,90 @@ export const meaning = {
   'either way': 'بالحالتين', 'out of nowhere': 'فجأة وبدون مقدمات', 'the problem is': 'المشكلة إن',
 }
 export const linkWords = (stem) => stem.split('*').filter((_, i) => i % 2).map((x) => [x, meaning[x.toLowerCase()]])
+
+export const apart = {
+  suit: [
+    ['There\'s this comedian Jerry can\'t stand.', 'He walks up to him at the diner.'],
+    ['He has a brand-new suit.', 'It doesn\'t fit him anymore.'],
+    ['Jerry doesn\'t really want it.', 'He takes it.'],
+    ['The suit looks free.', 'The guy wants dinner for it.'],
+  ],
+  thief: [
+    ['Somebody stole Jerry\'s car.', 'There was a phone in it.'],
+    ['He doesn\'t call the police.', 'He calls the thief.'],
+    ['The thief picks up.', 'He admits it.'],
+    ['Jerry asks for the car back.', 'The guy says no.'],
+  ],
+  soupline: [
+    ['This place has amazing soup.', 'The owner is insane about his rules.'],
+    ['You order right.', 'You\'re fine.'],
+    ['Jerry begs him to drop it.', 'George complains about his bread.'],
+    ['A lot happens.', 'He ends up with no soup.'],
+  ],
+  pen: [
+    ['Jerry says he likes the pen.', 'The guy insists he take it.'],
+    ['Jerry keeps saying no.', 'He gives in.'],
+    ['The guy leaves.', 'His mom loses it.'],
+    ['I heard something.', 'The guy loves that pen.'],
+  ],
+  takeout: [
+    ['They\'re starving.', 'Their movie\'s about to start.'],
+    ['Someone has an idea.', 'Somebody else shoots it down.'],
+    ['They could go get burgers.', 'It\'s in the opposite direction.'],
+    ['Nobody decides anything.', 'They stand there getting hungrier.'],
+  ],
+  reservation: [
+    ['Jerry reserved a car.', 'There\'s nothing left.'],
+    ['They have his name.', 'That\'s even worse.'],
+    ['He goes off on her.', 'Holding the car is the whole point.'],
+    ['He argues for a while.', 'He settles for a smaller one.'],
+  ],
+  discount: [
+    ['George lost his glasses.', 'Kramer sends him to a friend.'],
+    ['It\'s easy.', 'He mentions Kramer\'s name.'],
+    ['He does exactly that.', 'He pays full price.'],
+    ['Kramer takes it personally.', 'He\'s going down there himself.'],
+  ],
+  mood: [
+    ['George is waiting for a call.', 'They yell out the wrong name.'],
+    ['He finds out.', 'She already hung up.'],
+    ['The other two could still see the movie.', 'Nobody\'s in the mood.'],
+    ['They waited a long time.', 'They give up and leave.'],
+  ],
+  meal: [
+    ['Jerry owes him a meal.', 'He takes him out.'],
+    ['The guy doesn\'t order real food.', 'He gets soup.'],
+    ['He has his own opinion.', 'Soup doesn\'t count as a meal.'],
+    ['The soup didn\'t count.', 'Jerry has to take him out again.'],
+  ],
+  darkness: [
+    ['Kramer gave back the keys.', 'He acts like he\'s been set free.'],
+    ['He talks to George about his life.', 'He says it\'s depressing.'],
+    ['George just listens.', 'He gets creeped out.'],
+    ['Kramer is talking to George.', 'Jerry wants his spare keys back.'],
+  ],
+  keys: [
+    ['Everybody has somebody else\'s keys.', 'Nobody knows who gives what to whom.'],
+    ['You give me mine.', 'I have to give you yours.'],
+    ['They keep going in circles.', 'It suddenly makes sense.'],
+    ['It\'s kind of funny.', 'None of it really mattered.'],
+  ],
+  dwayne: [
+    ['George didn\'t get the discount.', 'Kramer goes back with him.'],
+    ['Dwayne acts like he forgot.', 'He owes Kramer a huge favor.'],
+    ['Kramer won\'t let it go.', 'The guy caves.'],
+    ['Kramer gets what he wants.', 'He embarrasses him in front of everyone.'],
+  ],
+  nosharing: [
+    ['George got kicked out.', 'Jerry\'s enjoying his soup.'],
+    ['He just wants a taste.', 'Jerry won\'t share.'],
+    ['Jerry warned him.', 'He told him not to say a word.'],
+    ['Maybe it works, maybe it doesn\'t.', 'George is going back to try again.'],
+  ],
+  suitback: [
+    ['Jerry thinks they\'re even.', 'The guy shows up again.'],
+    ['He had soup and a sandwich.', 'Jerry says that\'s a meal.'],
+    ['Nobody expected this.', 'The guy wants his suit back.'],
+    ['He wants the suit.', 'Jerry already gave it away.'],
+  ],
+}

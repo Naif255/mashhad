@@ -27,7 +27,8 @@ phrases: exactly 5 lines in the order they are spoken, 3 to 9 words, that people
 links: exactly 4 lines that retell this scene in order as one story, in your own words. Each line uses a spoken connector.
   stem: the English opening with the connector wrapped in asterisks, like "*The thing is*,"
   rest: the English ending of that line.
-  idea: Arabic meaning of the ending only.`,
+  idea: Arabic meaning of the ending only.
+  a, b: the same content as two short separate English sentences without the connector, the choppy way a learner would say it.`,
       },
     ],
     obj({
@@ -36,7 +37,7 @@ links: exactly 4 lines that retell this scene in order as one story, in your own
       end: num,
       before: str,
       phrases: arr(obj({ en: str, start: num, end: num, ar: str, cue: str, tip: str, say: str, hard: arr(obj({ en: str, ar: str })) })),
-      links: arr(obj({ stem: str, rest: str, idea: str })),
+      links: arr(obj({ stem: str, rest: str, idea: str, a: str, b: str })),
     }),
   )
   if (out.phrases?.length < 3) return res.status(502).json({ error: 'upstream' })
