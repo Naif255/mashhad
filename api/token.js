@@ -103,6 +103,7 @@ const remote = [
         parameters: {
           type: 'OBJECT',
           properties: {
+            he_asked_to_stop: { type: 'BOOLEAN', description: 'True only if he said he wants to stop now' },
             missed: { type: 'ARRAY', items: { type: 'INTEGER' }, description: 'Numbers of the lines he still struggles with' },
             focus: { type: 'STRING', description: 'The one thing to work on, one sentence in Saudi Arabic dialect' },
             better: { type: 'ARRAY', items: { type: 'STRING' }, description: 'Up to 3 things he said tonight, rewritten the way an American would say them, in English' },

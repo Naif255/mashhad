@@ -60,8 +60,6 @@ export async function check(buffer, text, actor) {
   const want = words(text)
   const got = new Set(words(r.heard))
   const same = want.filter((w) => got.has(w)).length / want.length
-  if (r.each < -3.6 || (same < 0.34 && r.each < -2.2)) return { close: false, heard: r.heard.toLowerCase(), other: true, issues: [], tip: 'الكلام طلع مختلف عن الجملة. اسمعها وقلها مثله.' }
-
   const best = new Map()
   for (const s of r.slips) {
     if (s.d < LIMIT[s.kind === 'th' ? `th:${s.to}` : s.kind]) continue
@@ -76,6 +74,8 @@ export async function check(buffer, text, actor) {
     const hole = i && a - r.times[i - 1][1]
     if (hole > 0.38 && !/[.,?!]$/.test(spoken[i - 1] || '') && hole > (gap?.hole || 0)) gap = { hole, a: want[i - 1], b: want[i] }
   })
+  if (!issues.length && (r.each < -3.6 || (same < 0.34 && r.each < -2.2)))
+    return { close: false, heard: r.heard.toLowerCase(), other: true, issues, tip: `انسمعت كذا: "${r.heard.toLowerCase()}". اسمعني وقلها مثلي.` }
   if (gap) issues.push({ word: `${gap.a} ${gap.b}`, did: `stopped for ${gap.hole.toFixed(1)}s between them`, tip: vary('gap', [`وقفت بين "${gap.a}" و"${gap.b}". الصقهم ببعض.`, `فيه فراغ قبل "${gap.b}". كأن "${gap.a} ${gap.b}" كلمة وحدة.`]) })
   else if (took > fair * 1.55 && took - fair > 0.5) issues.push({ word: text, did: `took ${took.toFixed(1)}s, the actor takes ${fair.toFixed(1)}s`, tip: vary('slow', [`أخذت ${took.toFixed(1)} ثانية، وهو قالها في ${fair.toFixed(1)}. ادمج الكلمات بنفس واحد.`, 'لسه تمشي كلمة كلمة. ارمها كلها مرة وحدة.', 'أسرع شوي، كأنك مستعجل وطالع من الباب.']) })
   return { close: !issues.length, heard: r.heard.toLowerCase(), issues: issues.slice(0, 2), tip: issues[0]?.tip || '', took: +took.toFixed(1), actor: actor && +actor.toFixed(1) }

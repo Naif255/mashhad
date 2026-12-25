@@ -243,6 +243,7 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
   let current = 0
   let born = 0
   let late = 0
+  let chats = 0
   let state = ''
 
   const show = (s) => s !== state && onState((state = s))
@@ -333,8 +334,8 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
       return (await play('play_line', args)) ? 'Clip finished. The mic is open.' : 'The clip did not play. Carry on without it.'
     })
   const NEXT = {
-    story: 'The lines are done. NOW: your wife just walked in and missed the whole scene. Tell him that, then BE her: ask him to tell you what happened from the start. Listen to the whole story, interrupt as her only when two sentences do not connect. After it, take the worst jump, say it as one linked sentence, and call have_him_say with it.',
-    life: 'NOW: your wife has to run. As her, make him tell the whole story again in twenty seconds. After that you are Sam again: leave the scene and get into his real day.',
+    story: 'The lines are done. NOW: your wife just walked in and missed the whole scene. Tell him that, then BE her: ask him to tell you what happened from the start. Listen to the whole story, interrupt as her only when two sentences do not connect. After it you are Sam again: take two sentences HE said that did not connect, join them into one with a spoken connector (so, but, because, and then, the thing is, it turns out), and call have_him_say with that joined sentence. It must be his story in his words, never your own reaction.',
+    life: 'NOW: your wife has to run. As her, make him tell the whole story again in twenty seconds. After that you are Sam again: leave the scene and get into his real day. Stay there for at least five back-and-forths. Ask about details, tell him something of your own, disagree, then hit him with one surprise. When he says something stiff, catch it once and call have_him_say with the casual version.',
   }
   const onward = () => {
     if (stage === 'lines' && current < lines) return ''
@@ -393,6 +394,10 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
     before = same
     if (call.name === 'act_line') current = args.line
     if (call.name === 'finish') {
+      if (!args.he_asked_to_stop && !late && chats < 5) {
+        if (session && session === from) session.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { result: `Too early, the evening is not over. ${stage === 'life' ? 'Keep talking about his life: pick up on the last thing he said and go deeper, or hit him with the surprise.' : NEXT[stage === 'lines' ? 'story' : 'life']}` } }] })
+        return
+      }
       await quiet()
       if (closed) return
       stop()
@@ -428,7 +433,10 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
         }
         c.modelTurn?.parts?.forEach((p) => p.inlineData?.data && out.push(p.inlineData.data))
         if (c.inputTranscription?.text) {
-          if (log.at(-1)?.who !== 'Naif') fresh = true
+          if (log.at(-1)?.who !== 'Naif') {
+            fresh = true
+            if (stage === 'life') chats++
+          }
           onHeard(keep('Naif', c.inputTranscription.text))
           fresh = false
         }
