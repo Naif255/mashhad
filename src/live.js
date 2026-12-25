@@ -407,7 +407,8 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
     keep('Remote', `${call.name} ${JSON.stringify(args)}`)
     fresh = true
     await quiet()
-    const result = await (call.name === 'play_line' ? clip(args) : record(call.name, args))
+    let result = await (call.name === 'play_line' ? clip(args) : record(call.name, args))
+    if (skipped && call.name === 'act_line') result += onward()
     if (!closed && session && session === from) session.sendToolResponse({ functionResponses: [{ id: call.id, name: call.name, response: { result } }] })
   }
 

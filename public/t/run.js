@@ -37,6 +37,7 @@
     const s = state()
     if (s === prev) return
     add('state', (prev = s))
+    if (window.__skip && s === 'video' && lastTool?.name === 'act_line') setTimeout(() => [...document.querySelectorAll('button')].find((b) => b.innerText === 'عدّها')?.click(), 600)
     if (s === 'say' && N) {
       busy = true
       sayLine()

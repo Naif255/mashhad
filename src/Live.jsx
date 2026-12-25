@@ -34,17 +34,23 @@ export default function Live({ lesson, onSteps, onExit }) {
   }, [])
 
   const at = (line) => Math.min(phrases.length, Math.max(1, Math.round(line) || 1)) - 1
+  const roll = async (from, to, rate, slack) => {
+    const timer = setTimeout(() => player.current?.pause(), ((to - from) / rate + slack) * 1000)
+    const ok = await player.current.play({ id: lesson.videoId, from, to, rate })
+    clearTimeout(timer)
+    return ok
+  }
   const play = (name, { line, slow }) => {
     const n = at(line)
     const p = phrases[n]
     if (name === 'play_line') {
       setBoard({ kind: 'line', p })
-      return player.current.play({ id: lesson.videoId, from: p.start - 0.25, to: p.end + 0.35, rate: slow ? 0.75 : 1 })
+      return roll(p.start - 0.25, p.end + 0.35, slow ? 0.75 : 1, 7)
     }
     setBoard({ kind: 'cue', p })
     const to = p.start - 0.3
     const from = Math.max(0, n && to - phrases[n - 1].end < 7 ? phrases[n - 1].end - 0.2 : to - 5)
-    return to - from > 0.8 ? player.current.play({ id: lesson.videoId, from, to }) : Promise.resolve(true)
+    return to - from > 0.8 ? roll(from, to, 1, 11) : Promise.resolve(true)
   }
 
   const begin = async () => {
