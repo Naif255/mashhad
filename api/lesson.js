@@ -1,4 +1,4 @@
-import { arr, askJson, guard, has, num, obj, str } from './_lib.js'
+import { arr, askJson, guard, has, num, obj, str, TEXT_MODEL } from './_lib.js'
 
 const ID = /(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/
 
@@ -39,6 +39,7 @@ links: exactly 4 lines that retell this scene in order as one story, in your own
       phrases: arr(obj({ en: str, start: num, end: num, ar: str, cue: str, tip: str, say: str, hard: arr(obj({ en: str, ar: str })) })),
       links: arr(obj({ stem: str, rest: str, idea: str, a: str, b: str })),
     }),
+    TEXT_MODEL,
   )
   if (out.phrases?.length < 3) return res.status(502).json({ error: 'upstream' })
   res.status(200).json({ ...out, phrases: out.phrases.slice(0, 5).sort((a, b) => a.start - b.start), id: `yt-${videoId}-${Date.now()}`, videoId })

@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from 'node:crypto'
 import { testHash } from './_test.js'
 
 export const TEXT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+export const FAST_MODEL = process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite'
 export const LIVE_MODEL = process.env.GEMINI_LIVE_MODEL || 'gemini-3.8-live'
 
 export const has = {
@@ -43,11 +44,11 @@ export const gemini = (apiVersion = 'v1beta') =>
     httpOptions: { apiVersion },
   })
 
-export async function askJson(parts, schema, thinkingLevel) {
+export async function askJson(parts, schema, model = FAST_MODEL) {
   const r = await gemini().models.generateContent({
-    model: TEXT_MODEL,
+    model,
     contents: [{ role: 'user', parts }],
-    config: { responseMimeType: 'application/json', responseJsonSchema: schema, ...(thinkingLevel && { thinkingConfig: { thinkingLevel } }) },
+    config: { responseMimeType: 'application/json', responseJsonSchema: schema },
   })
   return JSON.parse(r.text)
 }
