@@ -239,6 +239,7 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
   let phase = 'video'
   let rec = null
   const tries = new Map()
+  const weak = new Set()
   let stage = 'lines'
   let current = 0
   let born = 0
@@ -378,6 +379,8 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
       }
       phase = 'check'
       const r = await Promise.race([check, sleep(6000)])
+      if (r && name === 'act_line') r.close ? weak.delete(args.line) : weak.add(args.line)
+      if (r?.close && name !== 'act_line' && text === lineOf(current || 1)) weak.delete(current)
       if (!r) return 'The recording could not be checked. Carry on without judging it.'
       onBoard({ kind: name === 'act_line' ? 'line' : 'card', line: args.line, en: text, ar: args.arabic, close: r.close, tip: r.tip, took: r.took, actor: r.actor })
       return verdict(text, r)
@@ -401,7 +404,7 @@ export function startLive({ brief, lines, lineOf, secondsOf, play, stopClip, onS
       await quiet()
       if (closed) return
       stop()
-      return onFinish(args)
+      return onFinish({ ...args, missed: [...new Set([...(args.missed || []), ...weak])] })
     }
     fresh = true
     keep('Remote', `${call.name} ${JSON.stringify(args)}`)
