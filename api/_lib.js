@@ -1,6 +1,5 @@
 import { GoogleGenAI } from '@google/genai'
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { testHash } from './_test.js'
 
 export const TEXT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
 export const FAST_MODEL = process.env.GEMINI_FAST_MODEL || 'gemini-3.5-flash-lite'
@@ -19,8 +18,6 @@ export function passOk(req) {
   try {
     given = decodeURIComponent(req.headers['x-passcode'] || '')
   } catch {}
-  const test = testHash()
-  if (test && given && timingSafeEqual(digest(given), Buffer.from(test, 'hex'))) return true
   return timingSafeEqual(digest(given), digest(want))
 }
 
@@ -45,12 +42,18 @@ export const gemini = (apiVersion = 'v1beta') =>
   })
 
 export async function askJson(parts, schema, model = FAST_MODEL) {
-  const r = await gemini().models.generateContent({
-    model,
-    contents: [{ role: 'user', parts }],
-    config: { responseMimeType: 'application/json', responseJsonSchema: schema },
+  const ask = async () => {
+    const r = await gemini().models.generateContent({
+      model,
+      contents: [{ role: 'user', parts }],
+      config: { responseMimeType: 'application/json', responseJsonSchema: schema },
+    })
+    return JSON.parse(r.text)
+  }
+  return ask().catch((e) => {
+    if (e?.status && e.status < 500) throw e
+    return ask()
   })
-  return JSON.parse(r.text)
 }
 
 export const obj = (properties, required = Object.keys(properties)) => ({

@@ -207,7 +207,7 @@ function Watch({ lesson, player, ready, time, cc, coach, onNext }) {
           <>
             <p className="caption line" dir="ltr" lang="en"><span>{heard.en}</span></p>
             <p className="ar">{heard.ar}</p>
-            <Info p={{ say: heard.say, hard: heard.hard.map((h) => [h.en, h.ar]), tip: heard.why }} />
+            <Info p={{ say: heard.say, hard: heard.hard.map((h) => [h.en, h.ar]) }} />
           </>
         ) : (
           <p className="lead" role="status">اسمعها أبطأ، والشرح جاي…</p>
@@ -316,7 +316,7 @@ function Info({ p }) {
           <dd>{p.hard.map(([en, ar]) => <span className="hard" key={en}><bdi lang="en">{en}</bdi> <b>{ar}</b></span>)}</dd>
         </div>
       )}
-      <div><dt>انتبه</dt><dd>{p.tip}</dd></div>
+      {p.tip && <div><dt>انتبه</dt><dd>{p.tip}</dd></div>}
     </dl>
   )
 }

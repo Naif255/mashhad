@@ -1,4 +1,3 @@
-import { naif } from './_test.js'
 import { gemini, guard, has, LIVE_MODEL } from './_lib.js'
 
 const text = (x, n) => String(x || '').slice(0, n)
@@ -118,7 +117,6 @@ const remote = [
 ]
 
 const kinds = {
-  naif: (body) => ({ prompt: naif(body), voice: 'Orus', extra: { realtimeInputConfig: { automaticActivityDetection: { disabled: true } } } }),
   coach: (body) => ({
     prompt: coach(body),
     voice: 'Charon',
